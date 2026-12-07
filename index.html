@@ -942,7 +942,7 @@ html{scroll-snap-type:y proximity}
 .hero.pronta .giu58{opacity:1}.hero.fatto .giu58{opacity:0}
 .giu58 svg{width:22px;height:22px;animation:giu54 1.6s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.pista58{height:auto}.pista58>.hero{position:relative}.giu58{display:none}}
-</style><style>.clip55 img{position:relative;top:0;will-change:auto!important;transform:none!important}</style><style>.chi28 .r1 .corpo{margin-top:20px!important}@media(max-width:899px){.chi28 .r1 .corpo{margin-top:16px!important}}</style></head>
+</style><style>.clip55 img{position:relative;top:0;will-change:auto!important;transform:none!important}</style><style>.chi28 .r1 .corpo{margin-top:20px!important}@media(max-width:899px){.chi28 .r1 .corpo{margin-top:16px!important}}</style><style>.hdx-penso .l-occhio path{transition-duration:.5s!important;transition-delay:0s!important}</style><style>.hdx-penso .l-cig path{transition-delay:calc(var(--d) + 1.5s)!important}.hdx-penso .l-logo{transition-delay:2.1s!important}.hdx-penso .l-luce{animation-duration:1.4s!important;animation-delay:.4s!important}</style></head>
 <body>
 <div class="intro" id="intro">
   <button type="button" class="in-occhio" id="in-occhio" aria-label="Apri l’occhio ed entra nel sito">
@@ -1066,8 +1066,10 @@ function avvia(){H.classList.remove('disegna');void H.offsetWidth;H.classList.ad
 }
 /* v59: a scatti. Ogni passo di scroll mostra la sua risposta e il suo disegno; tornando su si torna indietro */
 var partito=false,mostrato=-1,voluti=0,pista=null,PASSO=.7;
-function mostra(v){if(!partito||v===mostrato)return;mostrato=v;T.forEach(clearTimeout);T=[];H.classList.remove('fatto');risp.innerHTML='';
-  if(v<1)return;var r=riga();r.textContent=RISP[v-1];r.classList.add('entra59');
+function mostra(v){if(!partito||v===mostrato)return;var avanti=v>mostrato&&mostrato>=1,prima=risp.lastElementChild;mostrato=v;T.forEach(clearTimeout);T=[];H.classList.remove('fatto');
+  if(avanti&&prima&&!RM){prima.textContent=prima.textContent;barra(prima);T.push(setTimeout(function(){prima.classList.add('svanisce')},260));T.push(setTimeout(function(){scrivi59(v)},520));return}
+  scrivi59(v)}
+function scrivi59(v){risp.innerHTML='';if(v<1)return;var r=riga();r.textContent=RISP[v-1];r.classList.add('entra59');
   if(v===RISP.length){sottolinea(r,'pensare.');void r.offsetWidth;requestAnimationFrame(function(){requestAnimationFrame(function(){H.classList.add('fatto')})})}}
 function leggi58(){if(!pista)return;var r=pista.getBoundingClientRect(),vh=innerHeight,v=Math.max(0,Math.min(RISP.length,Math.floor((-r.top+vh*PASSO*.5)/(vh*PASSO))));voluti=v;mostra(v)}
 (function(){pista=document.createElement('div');pista.className='pista58';H.parentNode.insertBefore(pista,H);pista.appendChild(H);
@@ -1166,7 +1168,7 @@ function d(k,dr){var n=Math.max(2,Math.round(N*dr)),p='';for(var i=0;i<n;i++){va
 function e(x){return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2}
 function loop(now){var attivo=dx.classList.contains('hdx-penso');
   if(attivo&&!on){on=true;t0=now}if(!attivo){on=false;f.setAttribute('d','');requestAnimationFrame(loop);return}
-  var t=(now-t0)/1000,dr=Math.min(1,t/1),k=e(Math.min(1,Math.max(0,(t-2.6)/.9)));
+  var t=(now-t0)/1000,dr=Math.min(1,t/.5),k=e(Math.min(1,Math.max(0,(t-.9)/.6)));
   if(RM){dr=1;k=1}f.setAttribute('d',d(k,dr));requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 })();
