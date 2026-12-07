@@ -932,13 +932,17 @@ html{scroll-padding-bottom:calc(var(--pil) + 16px)}
 .prossimo{margin-top:96px}
 </style>
 <style>
-.pista58{position:relative;height:calc(100svh + 150svh)}
+.pista58{position:relative;height:calc(100svh + 210svh)}
+.tacca59{position:absolute;left:0;width:1px;height:1px;scroll-snap-align:start;pointer-events:none}
+.pista58::before{content:'';position:absolute;top:0;height:1px;width:1px;scroll-snap-align:start}
+html{scroll-snap-type:y proximity}
+.entra59{animation:entra59 .55s cubic-bezier(.2,.8,.2,1) both}@keyframes entra59{from{opacity:0;transform:translateY(.35em)}to{opacity:1;transform:none}}
 .pista58>.hero{position:sticky;top:0}
 .giu58{position:absolute;left:50%;bottom:20px;width:44px;height:44px;margin-left:-22px;display:grid;place-items:center;color:#a3a3a3;opacity:0;transition:opacity .5s;pointer-events:none}
 .hero.pronta .giu58{opacity:1}.hero.fatto .giu58{opacity:0}
 .giu58 svg{width:22px;height:22px;animation:giu54 1.6s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.pista58{height:auto}.pista58>.hero{position:relative}.giu58{display:none}}
-</style><style>.clip55 img{position:relative;top:0;will-change:auto!important;transform:none!important}</style></head>
+</style><style>.clip55 img{position:relative;top:0;will-change:auto!important;transform:none!important}</style><style>.chi28 .r1 .corpo{margin-top:20px!important}@media(max-width:899px){.chi28 .r1 .corpo{margin-top:16px!important}}</style></head>
 <body>
 <div class="intro" id="intro">
   <button type="button" class="in-occhio" id="in-occhio" aria-label="Apri l’occhio ed entra nel sito">
@@ -1057,21 +1061,18 @@ var RISP=['Un portfolio.','Una designer.','Un modo di\npensare.'];
 function avvia(){H.classList.remove('disegna');void H.offsetWidth;H.classList.add('disegna');[].slice.call(H.querySelectorAll('.attrezzi .ic')).forEach(function(c,i){c.querySelectorAll('svg *').forEach(function(e){e.style.animationDelay=(.15+i*.12)+'s'})});
   T.forEach(clearTimeout);T=[];H.classList.remove('fatto');dial.classList.remove('risponde');risp.innerHTML='';
   if(RM){dom.textContent='Cosa vediamo?';dial.classList.add('risponde');var r=riga();r.textContent=RISP[2];sottolinea(risp.lastChild,'pensare.');H.classList.add('fatto');return}
-  partito=false;fatti=0;occupato=false;rcur=null;
-  macchina(dom,[['t','Cosa vediamo?']],function(b){b.classList.add('via');dom.textContent='Cosa vediamo?';dial.classList.add('risponde');partito=true;H.classList.add('pronta');vai()});
+  partito=false;mostrato=-1;
+  macchina(dom,[['t','Cosa vediamo?']],function(b){b.classList.add('via');dom.textContent='Cosa vediamo?';dial.classList.add('risponde');partito=true;H.classList.add('pronta');leggi58()});
 }
-/* v58: ogni risposta arriva solo quando si scorre */
-var partito=false,fatti=0,occupato=false,rcur=null,voluti=0,pista=null;
-function vai(){if(!partito||occupato||fatti>=voluti||fatti>=RISP.length)return;occupato=true;var k=fatti;
-  function scrivi(){var r=riga();rcur=r;macchina(r,[['t',RISP[k]]],function(b2){T.push(setTimeout(function(){b2.classList.add('via')},WV));
-    T.push(setTimeout(function(){r.textContent=b2.textContent;fatti=k+1;
-      if(k===RISP.length-1){sottolinea(r,'pensare.');void r.offsetWidth;requestAnimationFrame(function(){requestAnimationFrame(function(){H.classList.add('fatto')})})}
-      occupato=false;vai()},WB))})}
-  if(rcur){var r0=rcur;barra(r0);T.push(setTimeout(function(){r0.classList.add('svanisce')},WS));T.push(setTimeout(function(){r0.remove();scrivi()},WN))}else scrivi()}
+/* v59: a scatti. Ogni passo di scroll mostra la sua risposta e il suo disegno; tornando su si torna indietro */
+var partito=false,mostrato=-1,voluti=0,pista=null,PASSO=.7;
+function mostra(v){if(!partito||v===mostrato)return;mostrato=v;T.forEach(clearTimeout);T=[];H.classList.remove('fatto');risp.innerHTML='';
+  if(v<1)return;var r=riga();r.textContent=RISP[v-1];r.classList.add('entra59');
+  if(v===RISP.length){sottolinea(r,'pensare.');void r.offsetWidth;requestAnimationFrame(function(){requestAnimationFrame(function(){H.classList.add('fatto')})})}}
+function leggi58(){if(!pista)return;var r=pista.getBoundingClientRect(),vh=innerHeight,v=Math.max(0,Math.min(RISP.length,Math.floor((-r.top+vh*PASSO*.5)/(vh*PASSO))));voluti=v;mostra(v)}
 (function(){pista=document.createElement('div');pista.className='pista58';H.parentNode.insertBefore(pista,H);pista.appendChild(H);
-  function leggi(){var r=pista.getBoundingClientRect(),corsa=Math.max(1,r.height-innerHeight),p=-r.top/corsa;
-    var v=p<.06?0:p<.36?1:p<.68?2:3;if(v>voluti){voluti=v;vai()}}
-  addEventListener('scroll',leggi,{passive:true});addEventListener('resize',leggi)})();
+  for(var i=1;i<=RISP.length;i++){var m=document.createElement('i');m.className='tacca59';m.style.top=(i*PASSO*100)+'svh';pista.appendChild(m)}
+  addEventListener('scroll',leggi58,{passive:true});addEventListener('resize',leggi58)})();
 
 
 /* intro: l'occhio chiuso si apre e si entra nel sito */
@@ -1386,7 +1387,7 @@ var C=[].slice.call(document.querySelectorAll('.clip55')).map(function(el){var o
  new IntersectionObserver(function(e){o.vis=e[0].isIntersecting},{threshold:.2}).observe(el);
  el.addEventListener('mouseenter',function(){o.hov=true});el.addEventListener('mouseleave',function(){o.hov=false});return o});
 function ez(x){return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2}
-function ferma(o,vis,hov){return !vis||hov||(o&&o.classList.contains('pausa'))||!document.body.classList.contains('in-progetto')}
+function ferma(o,vis,hov){return !vis}
 var last=performance.now();
 function frame(now){var dt=Math.min(.05,(now-last)/1000);last=now;
  C.forEach(function(o){var H=o.img.offsetHeight,h=o.el.clientHeight,max=Math.max(0,H-h);if(!max||RM){o.img.style.top='0px';return}
