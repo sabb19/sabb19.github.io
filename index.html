@@ -942,7 +942,16 @@ html{scroll-snap-type:y proximity}
 .hero.pronta .giu58{opacity:1}.hero.fatto .giu58{opacity:0}
 .giu58 svg{width:22px;height:22px;animation:giu54 1.6s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.pista58{height:auto}.pista58>.hero{position:relative}.giu58{display:none}}
-</style><style>.clip55 img{position:relative;top:0;will-change:auto!important;transform:none!important}</style><style>.chi28 .r1 .corpo{margin-top:20px!important}@media(max-width:899px){.chi28 .r1 .corpo{margin-top:16px!important}}</style><style>.hdx-penso .l-occhio path{transition-duration:.5s!important;transition-delay:0s!important}</style><style>.hdx-penso .l-cig path{transition-delay:calc(var(--d) + 1.5s)!important}.hdx-penso .l-logo{transition-delay:2.1s!important}.hdx-penso .l-luce{animation-duration:1.4s!important;animation-delay:.4s!important}</style><style>main *:not(.tacca59):not(.pista58){scroll-snap-align:none!important}.pista58::before{scroll-snap-align:start}</style><style>@media(max-width:699px){html[data-chi=a] .chi28 .carte::after{content:"";display:block;height:28svh}}</style><style>body *:not(.tacca59):not(.pista58){scroll-snap-align:none!important}html:has(body.in-progetto){scroll-snap-type:none!important}</style><style>html,html:has(body.in-progetto){scroll-snap-type:none!important}</style><style>#chi{scroll-margin-top:-84px}</style><style>@media(min-width:700px){#chi{scroll-margin-top:-112px}.chi28 .carte{margin-top:clamp(32px,6svh,80px)!important}}</style></head>
+</style><style>.clip55 img{position:relative;top:0;will-change:auto!important;transform:none!important}</style><style>.chi28 .r1 .corpo{margin-top:20px!important}@media(max-width:899px){.chi28 .r1 .corpo{margin-top:16px!important}}</style><style>.hdx-penso .l-occhio path{transition-duration:.5s!important;transition-delay:0s!important}</style><style>.hdx-penso .l-cig path{transition-delay:calc(var(--d) + 1.5s)!important}.hdx-penso .l-logo{transition-delay:2.1s!important}.hdx-penso .l-luce{animation-duration:1.4s!important;animation-delay:.4s!important}</style><style>main *:not(.tacca59):not(.pista58){scroll-snap-align:none!important}.pista58::before{scroll-snap-align:start}</style><style>@media(max-width:699px){html[data-chi=a] .chi28 .carte::after{content:"";display:block;height:28svh}}</style><style>body *:not(.tacca59):not(.pista58){scroll-snap-align:none!important}html:has(body.in-progetto){scroll-snap-type:none!important}</style><style>html,html:has(body.in-progetto){scroll-snap-type:none!important}</style><style>#chi{scroll-margin-top:-84px}</style><style>@media(min-width:700px){#chi{scroll-margin-top:-112px}.chi28 .carte{margin-top:clamp(32px,6svh,80px)!important}}</style><style>@media(min-width:700px) and (max-height:820px){
+.chi28 .r1 .et53{margin-bottom:10px}
+.chi28 .r1 .stat{font-size:clamp(28px,min(3.4vw,7svh),56px)!important}
+.chi28 .r1 .corpo{font-size:clamp(16px,2.9svh,20px)!important;margin-top:clamp(12px,2.4svh,20px)!important}
+.chi28 .carte{margin-top:clamp(20px,5svh,64px)!important}
+.chi28 .cc{min-height:0!important;padding:clamp(16px,3.6svh,28px)!important;gap:clamp(8px,2.2svh,20px)!important}
+.chi28 .cc .o{width:clamp(32px,7svh,56px)}
+.chi28 .cc h3{font-size:clamp(20px,4svh,32px)!important;margin-top:4px!important}
+.chi28 .cc p{line-height:1.4}
+}</style></head>
 <body>
 <div class="intro" id="intro">
   <button type="button" class="in-occhio" id="in-occhio" aria-label="Apri l’occhio ed entra nel sito">
@@ -1426,5 +1435,5 @@ addEventListener('touchstart',function(e){ty=e.touches[0].clientY;tx=e.touches[0
 addEventListener('touchmove',function(e){if(ty===null)return;var s=S();if(!dentro(s))return;var dy=ty-e.touches[0].clientY;if(Math.abs(dy)<4)return;var dir=dy>0?1:-1;if(vuole(s,dir)||lock)e.preventDefault()},{passive:false});
 addEventListener('touchend',function(e){if(ty===null)return;var dy=ty-(e.changedTouches[0]||{}).clientY;ty=null;var s=S();if(!dentro(s)||lock)return;var dir=dy>0?1:-1;if(Math.abs(dy)>24&&vuole(s,dir))vai(s,dir)},{passive:true});
 addEventListener('keydown',function(e){var s=S();if(!dentro(s)||/INPUT|TEXTAREA/.test((e.target||{}).tagName||''))return;var dir=/ArrowDown|PageDown| /.test(e.key)?1:/ArrowUp|PageUp/.test(e.key)?-1:0;if(!dir||!vuole(s,dir))return;e.preventDefault();if(!lock)vai(s,dir)});
-})();</script></body>
+})();</script><script>(function(){[].forEach.call(document.querySelectorAll('a.voce[href="#chi"]'),function(a){a.addEventListener('click',function(e){if(document.body.classList.contains('in-progetto'))return;var t=document.querySelector('.chi28 .et53');if(!t)return;e.preventDefault();var h=document.getElementById('testata'),hh=h?h.getBoundingClientRect().height:64;scrollTo({top:t.getBoundingClientRect().top+scrollY-hh-12,behavior:'smooth'});history.replaceState(null,'','#chi')})})})();</script></body>
 </html>
