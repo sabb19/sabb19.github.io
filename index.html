@@ -1415,8 +1415,13 @@ var lock=false,acc=0,ty=null,tx=null;
 function cur(s){return Math.max(0,Math.min(3,Math.round((scrollY-s.base)/s.st)))}
 function dentro(s){return s&&!document.body.classList.contains('in-progetto')&&!document.documentElement.classList.contains('bloccato')&&scrollY>=s.base-innerHeight*.5&&scrollY<=s.fine+4}
 function vuole(s,dir){var c=cur(s);return dir>0?c<3:c>0}
-function vai(s,dir){var c=cur(s)+dir;lock=true;scrollTo({top:s.base+c*s.st,behavior:RMx?'auto':'smooth'});setTimeout(function(){lock=false;acc=0},RMx?80:720)}
-addEventListener('wheel',function(e){var s=S();if(!dentro(s))return;var dir=e.deltaY>0?1:-1;if(!vuole(s,dir))return;e.preventDefault();if(lock)return;acc+=e.deltaY;if(Math.abs(acc)>24)vai(s,dir)},{passive:false});
+var hold=false,holdT=0,lastW=0,usato=false;
+function vai(s,dir){var c=cur(s)+dir;lock=true;if(c===3){hold=true;holdT=performance.now()+900}scrollTo({top:s.base+c*s.st,behavior:RMx?'auto':'smooth'});setTimeout(function(){lock=false;acc=0},RMx?80:720)}
+addEventListener('wheel',function(e){var s=S();if(!dentro(s))return;var now=performance.now(),nuovo=now-lastW>220;lastW=now;if(nuovo){usato=false;acc=0}
+  var dir=e.deltaY>0?1:-1,c=cur(s);
+  if(hold&&dir>0&&c===3){if(lock||!nuovo||now<holdT){e.preventDefault();return}hold=false;return}
+  if(dir<0)hold=false;
+  if(!vuole(s,dir))return;e.preventDefault();if(lock||usato)return;acc+=e.deltaY;if(Math.abs(acc)>24){usato=true;vai(s,dir)}},{passive:false});
 addEventListener('touchstart',function(e){ty=e.touches[0].clientY;tx=e.touches[0].clientX},{passive:true});
 addEventListener('touchmove',function(e){if(ty===null)return;var s=S();if(!dentro(s))return;var dy=ty-e.touches[0].clientY;if(Math.abs(dy)<4)return;var dir=dy>0?1:-1;if(vuole(s,dir)||lock)e.preventDefault()},{passive:false});
 addEventListener('touchend',function(e){if(ty===null)return;var dy=ty-(e.changedTouches[0]||{}).clientY;ty=null;var s=S();if(!dentro(s)||lock)return;var dir=dy>0?1:-1;if(Math.abs(dy)>24&&vuole(s,dir))vai(s,dir)},{passive:true});
