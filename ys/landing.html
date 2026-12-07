@@ -1,0 +1,30 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your Skin, landing</title><style>
+html,body{margin:0;background:#fff;}
+body{-webkit-tap-highlight-color:transparent}
+.pg{position:relative;width:100%;aspect-ratio:1440/3903;overflow:hidden;container-type:inline-size}
+.pg>img.base{position:absolute;inset:0;width:100%;height:100%;display:block}
+.a{position:absolute;display:block;box-sizing:border-box}
+.hot{cursor:pointer;border-radius:999px;transition:box-shadow .25s,background .25s}
+.lnk::after{content:"";position:absolute;left:0;right:0;bottom:-6%;height:2px;background:#53E6D4;transform:scaleX(0);transform-origin:left;transition:transform .3s}
+.lnk:hover::after,.lnk:focus-visible::after{transform:scaleX(1)}
+.btn:hover,.btn:focus-visible{box-shadow:0 0 0 2px #53E6D4,0 0 24px rgba(83,230,212,.45);background:rgba(255,255,255,.08)}
+.sol{background-size:100% 100%;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s;cursor:pointer}
+.sol:hover,.sol:focus-visible{transform:scale(1.035);box-shadow:0 0 0 2px #53E6D4,0 18px 50px rgba(10,0,20,.6)}
+.su{background-size:100% 100%;transition:transform .35s cubic-bezier(.2,.8,.2,1);-webkit-mask-image:radial-gradient(closest-side,#000 75%,transparent);mask-image:radial-gradient(closest-side,#000 75%,transparent)}
+.col:hover .su{transform:translateY(-6%)}
+
+.lnk::after{background:#000;height:1.5px;bottom:-2px}
+.btn.nero:hover,.btn.nero:focus-visible{box-shadow:0 0 0 3px #fff,0 0 0 5px #000;background:transparent}
+.ico{border-radius:50%;cursor:pointer;transition:background .2s}.ico:hover{background:rgba(0,0,0,.07)}
+.sol:hover,.sol:focus-visible{transform:translateY(-1.2%) scale(1.02);box-shadow:0 18px 40px rgba(0,0,0,.12)}
+.piu{border-radius:50%;cursor:pointer;animation:pulse 2.4s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(0,0,0,.35)}70%,100%{box-shadow:0 0 0 14px rgba(0,0,0,0)}}
+.piu:hover{background:rgba(0,0,0,.06)}
+.ham{background:transparent;border:0;cursor:pointer;z-index:4}
+.menu{position:absolute;left:0;top:0;width:100%;transform:translateY(-102%);transition:transform .35s cubic-bezier(.2,.8,.2,1);z-index:3;box-shadow:0 20px 40px rgba(0,0,0,.15)}
+.menu img{display:block;width:100%}
+.menu.on{transform:none}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><div class="pg"><img class="base" src="../img/ys/desk.webp" alt="Landing di Your Skin su desktop"><a class="a lnk" style="left:32.9861%;top:1.1273%;width:7.1528%;height:0.6662%;" href="#" aria-label="voce di menu"></a><a class="a lnk" style="left:44.0972%;top:1.1273%;width:5.2778%;height:0.6662%;" href="#" aria-label="voce di menu"></a><a class="a lnk" style="left:53.4028%;top:1.1273%;width:5.4861%;height:0.6662%;" href="#" aria-label="voce di menu"></a><a class="a ico" style="left:79.7917%;top:0.7943%;width:3.6111%;height:1.3323%;" href="#" aria-label="icona"></a><a class="a ico" style="left:85.0694%;top:0.7943%;width:3.6111%;height:1.3323%;" href="#" aria-label="icona"></a><a class="a ico" style="left:90.4167%;top:0.7943%;width:3.6111%;height:1.3323%;" href="#" aria-label="icona"></a><a class="a btn nero hot" style="left:6.4583%;top:14.2967%;width:11.6667%;height:1.1786%;" href="#" aria-label="Shop now"></a><div class="a sol" tabindex="0" style="left:6.6667%;top:24.7502%;width:25.2083%;height:10.7610%;border-radius:9%/7.5%;background-image:url(../img/ys/prod-0.webp)"></div><div class="a sol" tabindex="0" style="left:37.7083%;top:24.7502%;width:25.2083%;height:10.7610%;border-radius:9%/7.5%;background-image:url(../img/ys/prod-1.webp)"></div><div class="a sol" tabindex="0" style="left:68.9583%;top:24.7502%;width:25.2083%;height:10.7610%;border-radius:9%/7.5%;background-image:url(../img/ys/prod-2.webp)"></div><button class="a piu" style="left:47.2917%;top:48.5012%;width:5.0000%;height:1.8447%;border:0;background:transparent" aria-label="Dettaglio"></button><button class="a piu" style="left:26.4583%;top:54.0354%;width:5.0000%;height:1.8447%;border:0;background:transparent" aria-label="Dettaglio"></button><button class="a piu" style="left:67.9167%;top:52.3444%;width:5.0000%;height:1.8447%;border:0;background:transparent" aria-label="Dettaglio"></button><a class="a btn nero hot" style="left:6.4583%;top:71.8934%;width:14.7222%;height:1.3323%;" href="#" aria-label="Learn more"></a></div><script>(function(){var h=document.querySelector('.ham'),m=document.querySelector('.menu');if(h){h.addEventListener('click',function(){var o=m.classList.toggle('on');h.setAttribute('aria-expanded',o);h.setAttribute('aria-label',o?'Chiudi il menu':'Menu')})}
+[].forEach.call(document.querySelectorAll('a[href="#"]'),function(a){a.addEventListener('click',function(e){e.preventDefault()})});})();</script></body></html>

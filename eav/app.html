@@ -1,0 +1,1192 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>GO EAV Prototipo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: una colonna mobile a griglia 4/8pt. Fascia rossa EAV per l'azione principale, card bianche etichettate per i dati, numeri grandi in condensato. */
+:root{
+  --red:#BE0733; --red-ink:#A10529; --on-red:#FFFFFF;
+  --bg:#F2F1EE; --surface:#FFFFFF; --surface-2:#E9E8E4;
+  --ink:#1B1B18; --ink-2:#55554D; --line:#D9D8D2;
+  --ok:#17703F; --ok-bg:#E3F2E8; --warn:#7A4E00; --warn-bg:#FCEFD2; --stop:#1B1B18; --stop-bg:#ECEBE7;
+  --link:#A10529; --focus:#0B57D0; --shadow:0 1px 2px rgba(27,27,24,.06),0 6px 20px rgba(27,27,24,.07);
+  --f-display:"Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;
+  --grad:radial-gradient(120% 70% at 100% 0%,rgba(255,104,132,.38),rgba(255,104,132,0) 60%),linear-gradient(165deg,#C8093A 0%,#B00631 45%,#7C0424 100%);
+  --grad-btn:linear-gradient(135deg,#C8093A,#9A0529);
+  --hero-bg:var(--grad); --btn-bg:var(--grad-btn); --sb-red:#C8093A;
+  --f-body:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --scale:1;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#121210; --surface:#1E1D1A; --surface-2:#2A2925; --ink:#F2F1EC; --ink-2:#B3B2A9; --line:#3A3934;
+  --ok:#6FD39A; --ok-bg:#16301F; --warn:#F3C46B; --warn-bg:#352A12; --stop:#F2F1EC; --stop-bg:#2E2D29;
+  --link:#FF8DA3; --focus:#8AB4FF; --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121210; --surface:#1E1D1A; --surface-2:#2A2925; --ink:#F2F1EC; --ink-2:#B3B2A9; --line:#3A3934;
+  --ok:#6FD39A; --ok-bg:#16301F; --warn:#F3C46B; --warn-bg:#352A12; --stop:#F2F1EC; --stop-bg:#2E2D29;
+  --link:#FF8DA3; --focus:#8AB4FF; --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35); color-scheme:dark}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:calc(16px*var(--scale));line-height:1.4;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- Stage: telefono al centro su schermi larghi, app a tutto schermo su telefono ---------- */
+.stage{min-height:100%;display:flex;gap:40px;justify-content:center;align-items:flex-start;padding-block:32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.panel{width:300px;flex:none;display:flex;flex-direction:column;gap:20px;position:sticky;top:32px}
+.panel h1{font-family:var(--f-display);font-weight:800;letter-spacing:-.03em;font-size:28px;line-height:1;margin:0;text-wrap:balance}
+.panel p{margin:0;color:var(--ink-2);font-size:14px;max-width:34ch}
+.panel h2{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);margin:0 0 8px;font-weight:600}
+.solves{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13px}
+.solves li{display:grid;grid-template-columns:30px 1fr;gap:6px;color:var(--ink)}
+.solves b{font-family:var(--f-display);font-size:14px;color:var(--red)}
+.jump{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.jump button{font-size:13px;padding:8px 10px;border-radius:8px;background:var(--surface);border:1px solid var(--line)}
+.jump button:hover{border-color:var(--ink-2)}
+.sim{display:flex;flex-direction:column;gap:8px}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.sw input{appearance:none;width:40px;height:24px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);position:relative;flex:none;cursor:pointer;transition:background .15s}
+.sw input::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--ink-2);transition:transform .15s}
+.sw input:checked{background:var(--red);border-color:var(--red)}
+.sw input:checked::after{transform:translateX(16px);background:#fff}
+.device{width:390px;height:844px;flex:none;border-radius:44px;background:#0E0E0C;padding:10px;box-shadow:0 30px 60px rgba(0,0,0,.18)}
+.app{position:relative;width:100%;height:100%;border-radius:34px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+.statusbar{height:34px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 26px 0 30px;font-size:13px;font-weight:600;background:var(--sb,var(--red));color:var(--sb-ink,#fff);transition:background .2s}
+@media (max-width:760px){
+  .stage{padding:0;display:block;height:100%}
+  .panel{display:none}
+  .device{width:100%;height:100%;border-radius:0;padding:0;box-shadow:none;background:none}
+  .app{border-radius:0}
+  .statusbar{display:none}
+}
+
+/* ---------- App shell ---------- */
+.screen{flex:1;overflow-y:auto;overflow-x:hidden;position:relative;scroll-behavior:smooth;overscroll-behavior:contain}
+.offline{flex:none;background:var(--stop);color:var(--bg);font-size:.8125rem;padding:8px 16px;display:flex;gap:8px;align-items:center}
+.offline svg{flex:none}
+.tabbar{flex:none;display:grid;grid-template-columns:repeat(4,1fr);background:var(--surface);border-top:1px solid var(--line);padding-bottom:max(6px,env(safe-area-inset-bottom,0px))}
+.tab{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 4px;font-size:.75rem;font-weight:600;color:var(--ink-2);position:relative;min-height:56px}
+.tab[aria-current="page"]{color:var(--red)}
+:root[data-theme="dark"] .tab[aria-current="page"]{color:var(--link)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tab[aria-current="page"]{color:var(--link)}}
+.tab[aria-current="page"]::before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:currentColor}
+.tab .dot{position:absolute;top:6px;left:calc(50% + 8px);min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--red);color:#fff;font-size:10px;line-height:16px;text-align:center}
+
+/* ---------- Building blocks ---------- */
+.hero{background:var(--hero-bg);color:var(--on-red);padding:16px 20px 72px;position:relative}
+.hero.short{padding-bottom:20px}
+.hero .top{display:flex;justify-content:space-between;align-items:center;min-height:44px}
+.logo{display:block;height:30px;width:auto;color:#fff}
+.hero h1,.title{font-family:var(--f-display);font-weight:800;letter-spacing:-.03em;line-height:1.02;margin:0;text-wrap:balance}
+.hero h1{font-size:2.375rem;margin-top:22px}
+.hero .sub{margin-top:8px;font-size:.9375rem;opacity:.92}
+.iconbtn{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;flex:none}
+.iconbtn:hover{background:rgba(255,255,255,.14)}
+.bar{display:flex;align-items:center;gap:4px;padding:8px 8px 8px 4px;min-height:60px;background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.bar.red{background:var(--hero-bg);color:#fff;border-bottom:0}
+.bar .bt{flex:1;min-width:0}
+.bar .bt b{display:block;font-family:var(--f-display);font-size:1.125rem;letter-spacing:-.01em;font-weight:700;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .bt small{display:block;font-size:.8125rem;color:var(--ink-2)}
+.bar.red .bt small{color:rgba(255,255,255,.85)}
+.bar .iconbtn:hover{background:var(--surface-2)}
+.bar.red .iconbtn:hover{background:rgba(255,255,255,.14)}
+.wrap{padding:20px;display:flex;flex-direction:column;gap:24px}
+.lift{margin-top:-56px;position:relative;z-index:2}
+.card{background:var(--surface);border-radius:20px;box-shadow:var(--shadow)}
+.pad{padding:16px}
+.label{font-size:.6875rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.sec{display:flex;flex-direction:column;gap:10px}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline}
+.sec-h h2{font-family:var(--f-display);font-size:1.1875rem;letter-spacing:-.015em;font-weight:700;margin:0}
+.link{color:var(--link);font-weight:600;font-size:.875rem;text-decoration:underline;text-underline-offset:3px}
+.muted{color:var(--ink-2)}
+.small{font-size:.8125rem}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 20px;border-radius:14px;font-weight:700;font-size:1rem;width:100%}
+.btn.primary{background:var(--btn-bg);color:#fff}
+.btn.primary:hover{filter:brightness(.92)}
+.btn.primary[disabled]{background:var(--surface-2);color:var(--ink-2);cursor:not-allowed}
+.btn.dark{background:var(--ink);color:var(--bg)}
+.btn.ghost{background:var(--surface);border:1.5px solid var(--line)}
+.btn.ghost:hover{border-color:var(--ink-2)}
+.btn.text{min-height:44px;color:var(--link);font-weight:600}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:.75rem;font-weight:700;padding:4px 9px;border-radius:999px;white-space:nowrap;line-height:1.2}
+.chip i{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.chip.ok{background:var(--ok-bg);color:var(--ok)}
+.chip.warn{background:var(--warn-bg);color:var(--warn)}
+.chip.stop{background:var(--stop);color:var(--bg)}
+.chip.plain{background:var(--surface-2);color:var(--ink)}
+.chip.rt i{animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.lb{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:.8125rem}
+.lb .sq{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;color:#fff;font-size:10px;font-weight:700;flex:none;font-family:var(--f-display);letter-spacing:.02em}
+.ex{font-size:.625rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 5px;border-radius:4px;border:1px dashed currentColor;color:var(--ink-2);vertical-align:2px;white-space:nowrap}
+.hero .ex,.red .ex{color:rgba(255,255,255,.85)}
+.row{display:flex;align-items:center;gap:12px}
+.between{justify-content:space-between}
+.grow{flex:1;min-width:0}
+.list{display:flex;flex-direction:column}
+.li{display:flex;align-items:center;gap:12px;padding:14px 16px;min-height:56px;width:100%;border-top:1px solid var(--line)}
+.li:first-child{border-top:0}
+button.li:hover{background:var(--surface-2)}
+.li .t{font-weight:600}
+.li .s{font-size:.8125rem;color:var(--ink-2)}
+.chev{color:var(--ink-2);flex:none}
+.alert{display:flex;gap:12px;padding:14px 16px;border-radius:16px;background:var(--warn-bg);color:var(--ink);width:100%}
+.alert svg{color:var(--warn);flex:none;margin-top:2px}
+.alert.stop{background:var(--stop-bg)}
+.alert.stop svg{color:var(--ink)}
+.alert.ok{background:var(--ok-bg)}
+.alert.ok svg{color:var(--ok)}
+.alert b{display:block}
+.alert p{margin:2px 0 0;font-size:.875rem;color:var(--ink-2)}
+
+/* Ricerca */
+.od{position:relative;padding:6px 16px}
+.od .f{display:flex;flex-direction:column;justify-content:center;gap:2px;width:100%;min-height:64px;padding-right:56px;border-radius:10px}
+.od .f + .f{border-top:1px solid var(--line)}
+.od .f b{font-family:var(--f-display);font-size:1.375rem;letter-spacing:-.02em;font-weight:700;line-height:1.05}
+.od .f b.ph{color:var(--ink-2);font-weight:600}
+.od .swap{position:absolute;right:16px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:var(--surface);border:1.5px solid var(--line);display:grid;place-items:center}
+.od .swap:hover{border-color:var(--ink-2)}
+.pills{display:flex;gap:8px;overflow-x:auto;padding:2px;margin:-2px;scrollbar-width:none}
+.pills::-webkit-scrollbar{display:none}
+.pill{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:56px;min-height:56px;padding:6px 10px;border-radius:14px;background:var(--surface);border:1.5px solid var(--line);font-size:.75rem;font-weight:600;color:var(--ink-2)}
+.pill b{font-family:var(--f-display);font-size:1.125rem;color:var(--ink);line-height:1}
+.pill[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.pill[aria-pressed="true"] b{color:var(--bg)}
+.pill.wide{flex-direction:row;gap:6px;min-height:40px;border-radius:999px;font-size:.875rem;color:var(--ink)}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--surface-2);border-radius:12px;padding:4px;gap:4px}
+.seg button{min-height:40px;border-radius:9px;font-weight:600;font-size:.875rem;text-align:center;color:var(--ink-2)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+
+/* Preferiti vivi */
+.fav{display:flex;flex-direction:column;gap:10px;padding:16px;width:100%}
+.fav .route{font-weight:600}
+.fav .big{font-family:var(--f-display);font-weight:800;letter-spacing:-.03em;font-size:1.875rem;line-height:.9}
+.fav .big small{font-size:1rem;font-weight:600;color:var(--ink-2);margin-left:4px}
+.hscroll{display:grid;grid-auto-flow:column;grid-auto-columns:calc(100% - 56px);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:20px;padding:2px 20px 8px;margin:0 -20px;scrollbar-width:none}
+.hscroll::-webkit-scrollbar{display:none}
+.hscroll>*{scroll-snap-align:start}
+.tk-mini{display:flex;align-items:center;gap:14px;padding:14px 16px;width:100%;background:var(--ink);color:var(--bg);border-radius:20px}
+.tk-mini .qr-ic{width:44px;height:44px;border-radius:10px;background:var(--bg);color:var(--ink);display:grid;place-items:center;flex:none}
+.tk-mini b{font-family:var(--f-display);font-size:1.0625rem;display:block;line-height:1.05}
+.tk-mini small{opacity:.8;font-size:.8125rem}
+
+/* Risultati */
+.trip{display:flex;flex-direction:column;gap:14px;padding:16px;width:100%}
+.trip:hover{outline:1.5px solid var(--line)}
+.times{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px}
+.times .tm{font-family:var(--f-display);font-weight:800;letter-spacing:-.03em;font-size:1.75rem;line-height:.9}
+.times .tm s{display:block;font-size:.875rem;font-weight:600;color:var(--ink-2);text-decoration:line-through}
+.dur{position:relative;text-align:center;font-size:.8125rem;font-weight:600;color:var(--ink-2);padding-bottom:12px}
+.dur::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:2px;background:var(--line)}
+.dur::before{content:"";position:absolute;left:0;bottom:1px;width:8px;height:8px;border-radius:50%;border:2px solid var(--ink);background:var(--surface);z-index:1}
+.dur span::after{content:"";position:absolute;right:0;bottom:1px;width:8px;height:8px;border-radius:50%;background:var(--ink);z-index:1}
+.dur .chg{position:absolute;left:50%;bottom:1px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--surface);border:2px solid var(--ink-2);z-index:1}
+.trip .foot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:12px;border-top:1px dashed var(--line)}
+.price{font-family:var(--f-display);font-weight:800;letter-spacing:-.02em;font-size:1.25rem}
+.empty{text-align:center;padding:32px 16px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.empty .ic{width:64px;height:64px;border-radius:50%;background:var(--surface-2);display:grid;place-items:center}
+.empty h3{font-family:var(--f-display);font-size:1.25rem;margin:0}
+.empty p{margin:0;color:var(--ink-2);max-width:30ch}
+
+/* Timeline fermate */
+.tl{list-style:none;margin:0;padding:8px 16px 8px 16px}
+.tl li{display:grid;grid-template-columns:52px 20px 1fr;align-items:center;gap:8px;min-height:40px;position:relative}
+.tl li::before{content:"";position:absolute;left:69px;top:0;bottom:0;width:3px;background:var(--lc,var(--red))}
+.tl li:first-child::before{top:50%}
+.tl li:last-child::before{bottom:50%}
+.tl li.past{color:var(--ink-2)}
+.tl li.past::before{opacity:.35}
+.tl .tt{font-family:var(--f-display);font-size:.875rem;font-weight:600;text-align:right}
+.tl .nd{width:13px;height:13px;border-radius:50%;background:var(--surface);border:3px solid var(--lc,var(--red));justify-self:center;z-index:1}
+.tl li.end .nd{width:17px;height:17px;background:var(--lc,var(--red))}
+.tl li.end .st{font-weight:700}
+.tl .train{position:absolute;left:58px;width:25px;height:25px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;z-index:2;box-shadow:0 0 0 4px var(--surface)}
+.tl button.st{text-align:left;min-height:40px}
+.tl button.st:hover{text-decoration:underline}
+
+/* Biglietto: carta d'imbarco */
+.pass{border-radius:24px;overflow:hidden;box-shadow:var(--shadow);background:var(--surface)}
+.pass .ph{background:var(--hero-bg);color:#fff;padding:18px 20px 22px;display:flex;flex-direction:column;gap:14px}
+.pass .ph.used{background:var(--ink-2)}
+.pass .ft{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:10px}
+.pass .ft .c{min-width:0}
+.pass .ft .c b{display:block;font-family:var(--f-display);letter-spacing:-.02em;font-size:1.1875rem;font-weight:700;line-height:1}
+.pass .ft .c.r{text-align:right}
+.pass .ft .mid{display:flex;align-items:center;gap:4px;padding-bottom:8px;opacity:.9}
+.pass .ft .mid hr{width:12px;border:0;border-top:2px dashed #fff;margin:0}
+.perf{position:relative;height:24px;background:var(--surface)}
+.perf::before{content:"";position:absolute;left:24px;right:24px;top:11px;border-top:2px dashed var(--line)}
+.perf i{position:absolute;top:0;width:24px;height:24px;border-radius:50%;background:var(--bg)}
+.perf i:first-child{left:-12px}.perf i:last-child{right:-12px}
+.pass .pb{padding:4px 20px 20px;display:flex;flex-direction:column;gap:16px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+.kv div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.kv b{font-weight:600}
+.qrbox{display:grid;place-items:center;padding:16px;border-radius:16px;background:#fff;border:1px solid var(--line);position:relative}
+.qrbox canvas{width:200px;height:200px;image-rendering:pixelated}
+.qrbox.off canvas{filter:blur(6px) grayscale(1);opacity:.5}
+.qrbox .lock{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#1B1B18;font-weight:700;font-size:.875rem;padding:24px}
+.liveband{height:30px;border-radius:8px;overflow:hidden;position:relative;background:repeating-linear-gradient(115deg,var(--red) 0 14px,#8E0526 14px 28px);background-size:200% 100%;animation:band 3s linear infinite;color:#fff;display:grid;place-items:center;font-weight:700;font-size:.8125rem;font-variant-numeric:tabular-nums}
+@keyframes band{to{background-position:-60px 0}}
+.count{font-family:var(--f-display);font-weight:800;letter-spacing:-.03em;font-size:2.375rem;line-height:.9}
+.meter{height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ok);border-radius:3px}
+
+/* Riepilogo */
+.qty{display:flex;align-items:center;gap:4px}
+.qty button{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);display:grid;place-items:center;font-size:1.25rem;font-weight:700}
+.qty button[disabled]{opacity:.35;cursor:not-allowed}
+.qty output{min-width:36px;text-align:center;font-family:var(--f-display);font-size:1.25rem;font-weight:700}
+.radio{display:flex;align-items:center;gap:12px;padding:14px 16px;border-top:1px solid var(--line);cursor:pointer;min-height:56px}
+.radio:first-child{border-top:0}
+.radio input{appearance:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--ink-2);flex:none;margin:0;display:grid;place-items:center}
+.radio input:checked{border-color:var(--red)}
+.radio input:checked::after{content:"";width:12px;height:12px;border-radius:50%;background:var(--red)}
+.radio .pm{width:38px;height:26px;border-radius:5px;background:var(--surface-2);display:grid;place-items:center;font-size:9px;font-weight:700;letter-spacing:.02em;flex:none}
+.total{display:flex;justify-content:space-between;align-items:baseline}
+.total .price{font-size:1.75rem}
+.sticky-cta{position:sticky;bottom:0;background:linear-gradient(to top,var(--bg) 70%,transparent);padding:16px 20px 20px;display:flex;flex-direction:column;gap:8px;z-index:4}
+
+/* Pagamento */
+.center{min-height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:16px;padding:32px 28px}
+.spin{width:72px;height:72px;border-radius:50%;border:6px solid var(--surface-2);border-top-color:var(--red);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.steps{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-direction:column;gap:10px;text-align:left;width:100%;max-width:280px}
+.steps li{display:flex;gap:10px;align-items:center;font-size:.9375rem;color:var(--ink-2)}
+.steps li.done{color:var(--ink)}
+.steps li .b{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center}
+.steps li.done .b{background:var(--ok);border-color:var(--ok);color:#fff}
+.steps li.now .b{border-color:var(--red);border-top-color:transparent;animation:spin 1s linear infinite}
+
+/* Linee */
+.search{display:flex;align-items:center;gap:10px;background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:0 14px;min-height:52px}
+.search:focus-within{border-color:var(--ink)}
+.search input{flex:1;border:0;background:none;min-height:48px;outline:none;font-size:1rem;min-width:0}
+.linehead{padding:20px;color:#fff;display:flex;flex-direction:column;gap:10px}
+.linehead .title{font-size:2rem}
+.dep{display:grid;grid-template-columns:62px 1fr auto;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--line);min-height:60px;width:100%}
+.dep:first-child{border-top:0}
+.dep .tm{font-family:var(--f-display);letter-spacing:-.02em;font-size:1.1875rem;font-weight:700;line-height:1}
+.dep .tm small{display:block;font-family:var(--f-body);font-size:.6875rem;font-weight:600;color:var(--ink-2);margin-top:2px}
+.dep .to{font-weight:600}
+.dep .to small{display:block;font-weight:400;font-size:.8125rem;color:var(--ink-2)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.75rem;color:var(--ink-2)}
+
+/* Profilo */
+.avatar{width:56px;height:56px;border-radius:50%;background:var(--surface-2);display:grid;place-items:center;flex:none}
+.tg{display:flex;align-items:center;gap:12px;padding:14px 16px;border-top:1px solid var(--line);min-height:60px}
+.tg:first-child{border-top:0}
+.tg .sw{all:unset}
+.tg input{appearance:none;width:44px;height:26px;border-radius:13px;background:var(--surface-2);border:1px solid var(--line);position:relative;flex:none;cursor:pointer}
+.tg input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--ink-2);transition:transform .15s}
+.tg input:checked{background:var(--red);border-color:var(--red)}
+.tg input:checked::after{transform:translateX(18px);background:#fff}
+.logo-c{height:34px;width:auto;display:block}
+.field{display:flex;flex-direction:column;gap:6px}
+.field input{min-height:52px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);padding:0 14px;font-size:1.0625rem}
+.field input:focus{border-color:var(--ink);outline:none}
+.otp{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.otp input{min-height:56px;text-align:center;font-family:var(--f-display);font-size:1.25rem;font-weight:700;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);min-width:0}
+
+/* Sheet e toast */
+.scrim{position:absolute;inset:0;background:rgba(14,14,12,.45);z-index:20;display:flex;align-items:flex-end;animation:fade .15s}
+.sheet{background:var(--surface);width:100%;border-radius:24px 24px 0 0;padding:10px 20px max(20px,env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px;animation:up .2s ease-out;max-height:90%;overflow:auto}
+.sheet .grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 4px}
+.sheet h3{font-family:var(--f-display);font-weight:800;letter-spacing:-.02em;font-size:1.4375rem;margin:0;line-height:1}
+.sheet p{margin:0;color:var(--ink-2)}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@keyframes fade{from{opacity:0}}
+.toast{position:absolute;left:16px;right:16px;bottom:84px;z-index:30;background:var(--ink);color:var(--bg);border-radius:14px;padding:14px 16px;font-size:.9375rem;font-weight:500;box-shadow:var(--shadow);animation:up .2s ease-out}
+.screen-in{animation:sin .22s ease-out}
+@keyframes sin{from{opacity:0;transform:translateX(12px)}}
+/* Intro */
+.intro{min-height:100%;background:var(--hero-bg);color:#fff;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.splash{justify-content:center;align-items:center;gap:56px;cursor:pointer}
+.splash .logo{height:58px;animation:logoin .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes logoin{from{opacity:0;transform:translateY(14px) scale(.96)}}
+.track{position:relative;width:100%;height:96px}
+.track .rail{position:absolute;left:0;right:0;bottom:14px;height:3px;background:rgba(255,255,255,.85);transform-origin:left;animation:rail .8s .2s ease-out both}
+.track .sleepers{position:absolute;left:0;right:0;bottom:6px;height:8px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 6px,transparent 6px 22px);animation:sleep .6s linear infinite}
+@keyframes rail{from{transform:scaleX(0)}}
+@keyframes sleep{to{background-position:-22px 0}}
+.track .trainsvg{position:absolute;bottom:17px;left:0;width:300px;height:auto;animation:run 2.6s .35s cubic-bezier(.45,0,.2,1) both}
+@keyframes run{0%{transform:translateX(-320px)}55%{transform:translateX(calc(50% + 45px - 150px))}100%{transform:translateX(calc(100vw + 40px))}}
+.app .track .trainsvg{animation-name:runapp}
+@keyframes runapp{0%{transform:translateX(-320px)}52%,62%{transform:translateX(35px)}100%{transform:translateX(420px)}}
+.trail{position:absolute;bottom:40px;left:0;height:2px;width:120px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7));animation:run 2.6s .3s cubic-bezier(.45,0,.2,1) both}
+.app .trail{animation-name:runapp}
+.splash .hint{position:absolute;bottom:28px;left:0;right:0;text-align:center;font-size:.8125rem;opacity:.75}
+.welcome .top{flex:1;display:flex;flex-direction:column;gap:18px;padding:40px 24px 0}
+.welcome .top .logo{height:40px}
+.welcome h1{font-family:var(--f-display);font-weight:800;letter-spacing:-.035em;font-size:2.5rem;line-height:1.02;margin:24px 0 0;text-wrap:balance}
+.welcome .pts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:.9375rem}
+.welcome .pts li{display:flex;gap:10px;align-items:center}
+.welcome .pts li span{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center;flex:none}
+.welcome .track{height:84px;margin-top:auto}
+/* il treno si ferma con il muso a fine binario: largo al massimo quanto la scena, mai oltre il bordo */
+.welcome .track .trainsvg{left:auto;right:0;width:min(300px,100%);animation:park 1.4s cubic-bezier(.2,.8,.2,1) both}
+@keyframes park{from{transform:translateX(calc(-100vw - 100%))}to{transform:translateX(0)}}
+.welcome .bottom{background:var(--surface);color:var(--ink);border-radius:28px 28px 0 0;padding:24px 20px max(24px,env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px}
+.welcome .bottom p{margin:0 0 6px;color:var(--ink-2);font-size:.875rem;text-align:center}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:.875rem;color:var(--ink-2)}
+.check input{width:22px;height:22px;accent-color:var(--red);flex:none;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+:root.calm *{animation:none!important;transition:none!important}
+:root[data-fill="flat"]{--hero-bg:var(--red);--btn-bg:var(--red);--sb-red:var(--red)}
+</style>
+
+<div class="stage">
+  <aside class="panel" aria-label="Guida al prototipo">
+    <div>
+      <h1>GO EAV, ridisegnata</h1>
+      <p style="margin-top:10px">Prototipo navigabile del redesign. Tocca come in un'app vera, oppure salta a una schermata. Orari, stati delle linee e avvisi sono dati d'esempio.</p>
+    </div>
+    <div>
+      <h2>Vai a</h2>
+      <div class="jump" id="jump"></div>
+    </div>
+    <div>
+      <h2>Simula</h2>
+      <div class="sim">
+        <label class="sw">Senza rete <input type="checkbox" id="sim-off" data-sim="offline"></label>
+        <label class="sw">Pagamento rifiutato <input type="checkbox" id="sim-fail" data-sim="fail"></label>
+        <label class="sw">Testo grande <input type="checkbox" id="sim-big" data-sim="big"></label>
+        <label class="sw">Tema scuro <input type="checkbox" id="sim-dark" data-sim="dark"></label>
+        <label class="sw">Gradient del brand <input type="checkbox" id="sim-grad" data-sim="grad" checked></label>
+      </div>
+    </div>
+    <div><h2>Questa schermata risolve</h2><ul id="solves" class="solves"></ul><p class="small" style="margin-top:8px">Codici del documento di ricerca GO EAV.</p></div>
+  </aside>
+  <div class="device">
+    <div class="app" id="app">
+      <div class="statusbar" id="sb"><span class="num" id="clock">9:41</span><span>5G ▮▮▮</span></div>
+      <div class="offline" id="offline" hidden></div>
+      <main class="screen" id="screen" tabindex="-1"></main>
+      <nav class="tabbar" id="tabbar" aria-label="Sezioni"></nav>
+      <div id="layer"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const LOGO_W = `<svg class="logo" role="img" aria-label="EAV, in viaggio dal 1889" xmlns="http://www.w3.org/2000/svg" viewBox="11.8 10.8 481.3 108.3"><path fill="currentColor" fill-rule="evenodd" d="M67.66 118.19C68.13 118.06 68.89 117.05 69.19 116.17C69.29 115.85 69.56 115.37 69.77 115.11C69.99 114.85 70.17 114.58 70.17 114.50C70.17 114.42 70.57 113.50 71.06 112.47C71.55 111.43 72.30 109.80 72.74 108.83C73.17 107.87 73.67 106.76 73.84 106.37C74.02 105.98 74.17 105.52 74.17 105.35C74.17 105.19 74.39 104.72 74.66 104.32C74.94 103.91 75.16 103.50 75.16 103.40C75.17 103.30 75.34 102.95 75.56 102.64C75.77 102.32 76.25 101.39 76.62 100.57C78.74 95.89 79.33 94.51 79.33 94.33C79.33 94.21 79.52 93.87 79.75 93.57C80.23 92.94 80.29 92.31 79.90 91.92C79.65 91.68 77.96 91.66 61.27 91.70C42.96 91.75 42.91 91.75 41.92 92.11C41.37 92.31 40.56 92.55 40.12 92.65C39.02 92.91 35.82 94.51 34.76 95.32C34.28 95.70 32.95 96.92 31.81 98.04C29.54 100.27 28.98 101.10 26.88 105.24C25.71 107.54 23.82 109.62 21.42 111.24C20.78 111.68 20.10 112.17 19.92 112.33C19.39 112.79 17.72 113.49 16.43 113.78C14.52 114.21 13.36 114.99 12.99 116.11C12.73 116.91 13.20 117.84 14.00 118.12C14.64 118.34 66.88 118.40 67.66 118.19ZM121.83 117.81C122.25 117.57 122.85 117.32 123.17 117.25C124.41 116.99 127.53 114.97 128.97 113.50C129.89 112.56 132.06 109.92 132.41 109.31C132.60 109.00 132.99 108.34 133.29 107.83C133.59 107.33 133.91 106.73 134.01 106.50C134.12 106.27 134.41 105.63 134.67 105.08C134.93 104.53 135.41 103.45 135.75 102.67C137.38 98.82 137.16 99.29 138.29 97.17C138.61 96.57 139.35 95.00 139.95 93.67C141.19 90.87 141.43 90.43 142.48 89.09C144.61 86.35 147.25 84.15 149.50 83.22C151.31 82.47 151.97 82.07 152.58 81.34C153.65 80.06 153.19 78.95 151.00 77.55C149.35 76.48 147.65 74.97 146.75 73.75C145.77 72.44 145.45 71.91 144.09 69.26C143.33 67.79 142.59 66.36 142.44 66.08C142.29 65.81 142.17 65.48 142.17 65.36C142.17 65.23 142.02 64.86 141.84 64.52C141.40 63.72 140.00 60.54 140.00 60.36C140.00 60.17 137.93 56.07 137.69 55.78C137.58 55.65 137.36 55.14 137.19 54.65C136.51 52.71 133.32 45.80 132.66 44.83C132.51 44.60 132.32 44.23 132.25 44.00C132.18 43.77 131.98 43.38 131.80 43.13C131.63 42.88 131.37 42.30 131.24 41.84C130.98 40.97 130.64 40.67 129.95 40.67C129.46 40.67 129.28 40.87 129.00 41.75C128.81 42.37 128.21 43.74 127.25 45.75C127.03 46.21 126.58 47.18 126.25 47.92C125.92 48.65 125.53 49.44 125.40 49.67C124.93 50.47 123.50 53.45 123.50 53.64C123.50 53.83 122.97 55.07 122.26 56.58C122.04 57.04 121.74 57.68 121.59 58.00C121.44 58.32 121.22 58.77 121.09 59.00C120.53 59.98 118.03 65.31 117.84 65.92C117.59 66.72 116.61 68.91 116.09 69.83C114.70 72.27 112.00 78.40 111.69 79.80C111.60 80.20 111.42 80.65 111.28 80.80C111.14 80.96 110.87 81.42 110.67 81.83C110.48 82.25 109.99 83.22 109.58 84.00C109.17 84.78 108.84 85.49 108.84 85.59C108.84 85.68 108.62 86.20 108.35 86.75C107.53 88.46 106.88 89.90 106.75 90.31C106.69 90.52 106.45 90.97 106.23 91.29C106.01 91.61 105.83 92.01 105.83 92.16C105.83 92.32 105.61 92.78 105.34 93.18C105.06 93.59 104.84 94.00 104.84 94.09C104.83 94.19 104.27 95.39 103.58 96.76C102.90 98.13 102.11 99.81 101.84 100.50C100.95 102.76 100.56 103.64 100.37 103.88C99.95 104.37 98.09 108.19 97.24 110.29C96.75 111.50 96.24 112.66 96.11 112.87C95.98 113.08 95.81 113.44 95.75 113.67C95.68 113.90 95.46 114.31 95.26 114.58C95.06 114.86 94.80 115.33 94.70 115.63C94.60 115.94 94.36 116.38 94.17 116.61C93.60 117.35 93.77 118.01 94.58 118.22C94.77 118.26 100.80 118.29 108.00 118.28L121.08 118.25L121.83 117.81ZM278.23 118.17C279.05 117.99 279.16 117.80 279.16 116.68C279.17 115.85 279.12 115.73 278.51 115.16C278.15 114.81 277.60 114.48 277.30 114.41C273.70 113.65 271.18 112.23 268.24 109.27L266.57 107.58L264.66 103.80C263.61 101.72 262.47 99.47 262.13 98.80C261.79 98.13 261.42 97.36 261.32 97.08C260.69 95.43 259.84 93.53 259.06 92.04C258.57 91.09 258.17 90.22 258.17 90.10C258.17 89.98 257.99 89.62 257.77 89.30C257.55 88.97 257.28 88.42 257.16 88.06C257.05 87.71 256.83 87.24 256.69 87.02C256.42 86.60 255.94 85.50 255.25 83.74C254.85 82.70 254.27 81.50 252.94 78.92C252.52 78.09 252.17 77.30 252.17 77.15C252.17 77.00 252.02 76.69 251.84 76.47C251.67 76.24 251.37 75.69 251.19 75.24C251.01 74.79 250.59 73.78 250.26 73.00C249.92 72.22 249.56 71.36 249.45 71.09C249.28 70.67 248.46 69.02 247.62 67.42C247.12 66.47 246.34 64.74 245.16 62.00C243.85 58.95 243.08 57.29 242.66 56.67C242.50 56.44 242.29 55.97 242.18 55.64C242.07 55.30 241.87 54.94 241.74 54.83C241.61 54.72 241.40 54.28 241.27 53.86C241.14 53.43 240.58 52.09 240.02 50.88C239.46 49.67 239.00 48.60 239.00 48.51C239.00 48.32 238.33 46.91 237.89 46.17C237.76 45.94 237.47 45.37 237.26 44.91C237.04 44.45 236.75 43.97 236.61 43.85C236.46 43.73 236.29 43.36 236.23 43.03C236.17 42.71 235.78 41.72 235.37 40.84C234.41 38.77 233.00 35.55 233.00 35.41C233.00 35.35 232.86 35.10 232.69 34.86C232.52 34.62 232.32 34.23 232.25 34.00C232.18 33.77 231.95 33.37 231.73 33.12C231.52 32.86 231.27 32.37 231.18 32.03C231.08 31.69 230.90 31.27 230.78 31.08C230.65 30.90 230.45 30.45 230.34 30.08C230.23 29.72 229.74 28.59 229.26 27.58C228.78 26.57 228.29 25.45 228.17 25.08C227.93 24.34 227.26 23.09 226.83 22.58C226.67 22.40 226.42 22.01 226.26 21.71C225.95 21.08 223.52 18.00 223.35 18.00C223.28 18.00 222.66 17.53 221.96 16.96C220.61 15.84 220.25 15.60 218.42 14.61C217.11 13.89 215.73 13.37 213.65 12.80L212.25 12.42L196.75 12.42C179.88 12.42 180.41 12.39 179.91 13.35C179.62 13.90 179.59 15.32 179.85 15.87C180.14 16.47 180.93 17.01 181.88 17.25C182.80 17.48 184.25 18.03 185.08 18.46C185.36 18.61 185.88 18.88 186.25 19.07C186.86 19.39 187.36 19.69 189.00 20.77C190.05 21.46 192.96 25.12 193.69 26.67C193.88 27.08 194.14 27.53 194.26 27.67C194.49 27.93 195.29 29.77 195.82 31.25C196.14 32.15 197.80 35.70 198.49 36.96C198.58 37.12 198.80 37.59 198.99 38.00C199.17 38.41 199.40 38.86 199.49 39.00C199.78 39.46 201.12 42.40 201.41 43.25C201.57 43.71 202.36 45.43 203.17 47.08C205.62 52.09 206.48 53.92 206.85 54.94C207.29 56.15 209.13 59.96 209.33 60.08C209.41 60.13 209.60 60.54 209.75 60.99C209.90 61.44 210.13 61.90 210.26 62.01C210.39 62.12 210.60 62.56 210.73 62.98C210.86 63.41 211.12 64.06 211.31 64.42C211.51 64.78 211.67 65.15 211.67 65.23C211.67 65.31 211.89 65.85 212.17 66.44C212.44 67.02 212.90 68.01 213.18 68.62C213.65 69.63 214.59 71.54 215.54 73.42C216.27 74.85 216.67 75.77 216.77 76.25C216.83 76.52 217.30 77.61 217.83 78.67C218.35 79.72 219.02 81.11 219.32 81.75C219.61 82.39 219.98 83.14 220.12 83.42C220.97 85.01 221.83 86.77 221.83 86.91C221.83 87.17 223.13 90.20 223.69 91.25C224.74 93.22 224.83 93.41 224.83 93.59C224.83 93.69 225.02 94.02 225.24 94.32C225.47 94.63 225.70 95.11 225.76 95.40C225.82 95.68 226.01 96.10 226.17 96.33C226.45 96.75 226.82 97.57 227.94 100.33C228.25 101.11 228.87 102.46 229.32 103.33C229.77 104.20 230.66 105.94 231.30 107.19C232.85 110.22 233.24 110.78 235.32 112.84C237.56 115.07 238.73 115.95 240.50 116.74C241.28 117.08 242.25 117.52 242.67 117.71C243.08 117.90 243.75 118.11 244.17 118.17C245.30 118.35 277.48 118.35 278.23 118.17ZM345.32 109.06C345.36 109.03 343.90 109.02 342.07 109.04L338.75 109.07L341.42 109.16C343.87 109.24 345.14 109.21 345.32 109.06ZM270.56 90.51C271.00 90.34 271.98 88.49 272.33 87.16C272.43 86.82 272.61 86.45 272.75 86.33C272.89 86.22 273.08 85.82 273.18 85.44C273.28 85.06 273.53 84.53 273.72 84.26C274.19 83.59 275.80 80.32 276.26 79.08C276.80 77.62 277.39 76.27 277.69 75.82C277.83 75.60 278.04 75.15 278.15 74.82C278.31 74.32 280.14 70.59 280.80 69.41C280.90 69.23 281.26 68.37 281.59 67.50C282.18 65.98 283.19 63.69 283.52 63.17C283.60 63.03 283.83 62.58 284.02 62.17C284.21 61.75 284.91 60.29 285.58 58.92C286.25 57.54 286.93 56.00 287.09 55.50C287.25 55.00 287.55 54.25 287.76 53.83C288.44 52.50 289.17 50.86 289.17 50.64C289.17 50.52 289.52 49.74 289.94 48.92C291.44 46.01 292.04 44.74 292.35 43.85C292.52 43.36 292.73 42.87 292.81 42.77C292.89 42.67 293.05 42.28 293.16 41.92C293.28 41.55 293.54 40.99 293.74 40.66C293.95 40.34 294.18 39.89 294.25 39.66C294.32 39.44 294.47 39.14 294.59 39.00C294.71 38.86 295.00 38.34 295.25 37.83C295.49 37.33 295.94 36.43 296.25 35.83C296.56 35.24 296.97 34.26 297.16 33.67C297.34 33.07 297.65 32.34 297.83 32.04C298.02 31.74 298.17 31.39 298.17 31.27C298.17 31.15 298.36 30.75 298.61 30.40C298.85 30.04 299.12 29.53 299.22 29.25C299.31 28.98 299.56 28.52 299.78 28.23C299.99 27.95 300.17 27.61 300.17 27.48C300.17 27.35 300.32 26.94 300.51 26.58C300.70 26.21 301.48 24.57 302.24 22.92C303.01 21.27 303.75 19.69 303.90 19.42C304.05 19.14 304.17 18.86 304.17 18.79C304.17 18.59 305.49 15.89 306.19 14.64C307.12 13.01 307.01 12.31 305.79 12.08C304.83 11.90 283.47 12.09 282.75 12.29C282.38 12.39 281.60 12.56 281.00 12.67C279.55 12.93 277.35 13.70 276.20 14.36C275.31 14.86 274.99 15.08 273.62 16.19C273.33 16.42 272.85 16.74 272.57 16.88C271.99 17.18 268.84 20.42 268.83 20.72C268.83 20.83 268.45 21.44 268.00 22.08C267.54 22.72 267.01 23.59 266.82 24.00C266.63 24.41 266.38 24.86 266.26 25.00C266.14 25.14 265.95 25.55 265.83 25.92C265.72 26.28 265.49 26.77 265.33 27.00C265.18 27.23 264.95 27.71 264.83 28.07C264.72 28.43 264.41 29.15 264.14 29.68C263.88 30.21 263.67 30.69 263.67 30.75C263.67 30.81 263.43 31.36 263.15 31.97C262.87 32.58 262.41 33.57 262.13 34.17C261.86 34.76 261.53 35.44 261.40 35.67C260.84 36.64 259.09 40.33 258.74 41.25C258.15 42.82 257.59 44.08 257.31 44.52C257.17 44.74 256.77 45.52 256.43 46.25C256.09 46.98 255.38 48.45 254.85 49.50C254.32 50.55 253.79 51.72 253.67 52.08C253.55 52.45 253.40 52.82 253.33 52.92C253.26 53.01 253.11 53.39 253.00 53.77C252.81 54.39 252.83 54.53 253.14 55.11C253.33 55.46 253.79 56.50 254.17 57.42C254.55 58.33 254.98 59.31 255.12 59.58C255.26 59.86 255.56 60.46 255.79 60.92C256.02 61.38 256.29 61.86 256.41 62.00C256.52 62.14 256.74 62.60 256.90 63.03C257.06 63.46 257.29 63.90 257.42 64.00C257.55 64.11 257.71 64.47 257.77 64.81C257.83 65.14 258.01 65.68 258.18 66.00C258.35 66.32 258.83 67.37 259.25 68.33C260.42 71.02 260.79 71.80 261.68 73.42C262.67 75.23 262.83 75.57 262.83 75.77C262.83 75.87 263.06 76.48 263.35 77.11C263.63 77.74 264.17 78.92 264.54 79.75C264.91 80.58 265.38 81.62 265.58 82.08C266.29 83.67 266.78 84.60 267.46 85.67C267.66 85.99 267.83 86.37 267.83 86.52C267.83 86.66 268.01 87.11 268.22 87.52C268.44 87.92 268.74 88.64 268.90 89.12C269.06 89.61 269.38 90.14 269.62 90.33C270.12 90.72 270.04 90.71 270.56 90.51ZM86.41 78.68C86.73 78.36 87.04 77.95 87.10 77.76C87.16 77.57 87.61 76.56 88.12 75.51C88.94 73.80 89.28 72.96 90.11 70.75C90.25 70.38 90.46 69.97 90.58 69.83C90.81 69.58 91.39 68.48 92.00 67.17C92.20 66.75 92.50 66.14 92.68 65.81C92.85 65.48 93.00 65.12 93.00 65.02C93.00 64.82 94.07 62.47 94.76 61.14C94.98 60.72 95.17 60.27 95.17 60.15C95.17 59.94 96.11 57.99 97.27 55.83C97.59 55.24 98.04 54.24 98.28 53.61L98.71 52.47L98.35 52.11L97.99 51.75L79.79 51.75C63.31 51.76 61.50 51.78 60.75 52.03C58.60 52.74 58.18 52.90 57.17 53.36C52.87 55.34 51.10 56.76 48.17 60.57C47.30 61.70 45.40 65.50 44.66 67.58C44.11 69.14 43.46 70.58 43.17 70.92C43.00 71.10 42.82 71.44 42.75 71.67C42.68 71.90 42.49 72.35 42.33 72.67C41.40 74.49 40.02 77.48 39.93 77.89C39.78 78.51 40.18 79.12 40.79 79.21C41.04 79.25 51.28 79.28 63.53 79.27L85.81 79.25L86.41 78.68ZM363.79 54.01L363.25 53.53L363.16 50.81L363.06 48.08L363.03 50.70C363.00 53.46 363.10 54.00 363.73 54.31C364.34 54.60 364.36 54.52 363.79 54.01ZM103.67 39.83C104.20 39.83 104.96 39.03 105.25 38.18C105.39 37.74 105.65 37.25 105.83 37.09C106.00 36.94 106.19 36.61 106.25 36.36C106.30 36.12 106.53 35.65 106.74 35.33C106.95 35.01 107.18 34.56 107.25 34.33C107.32 34.10 107.71 33.24 108.12 32.42C108.53 31.59 109.19 30.13 109.60 29.17C110.47 27.13 111.05 25.85 111.53 24.92C113.21 21.66 113.62 20.79 114.74 18.17C115.07 17.39 115.53 16.39 115.76 15.96C115.98 15.52 116.17 15.07 116.17 14.95C116.17 14.83 116.35 14.48 116.58 14.17C117.11 13.46 117.12 12.77 116.63 12.43C116.30 12.20 114.51 12.17 100.67 12.17C81.22 12.17 79.92 12.24 76.42 13.49C74.29 14.25 73.37 14.79 70.59 16.88C68.00 18.83 66.32 20.78 65.26 23.08C64.92 23.82 64.47 24.75 64.26 25.17C64.05 25.58 63.83 26.13 63.76 26.40C63.70 26.66 63.47 27.15 63.24 27.48C63.02 27.81 62.83 28.14 62.83 28.23C62.83 28.31 62.67 28.65 62.46 28.98C62.03 29.68 61.11 31.71 60.67 32.93C60.51 33.40 60.29 33.92 60.19 34.10C60.10 34.27 59.71 35.09 59.33 35.92C58.95 36.74 58.49 37.73 58.31 38.11C58.04 38.70 58.01 39.33 58.23 39.71C58.26 39.76 102.86 39.93 103.14 39.88C103.26 39.85 103.50 39.83 103.67 39.83ZM434.26 38.39C434.10 37.75 433.54 37.67 429.58 37.67C425.23 37.67 424.67 37.79 424.67 38.75C424.67 39.04 424.70 39.03 424.88 38.67C425.27 37.91 425.66 37.84 429.55 37.84C433.93 37.83 434.13 37.89 434.19 39.25C434.22 39.90 434.22 39.90 434.29 39.35C434.33 39.04 434.31 38.61 434.26 38.39ZM457.67 38.32C457.67 38.23 457.40 38.04 457.07 37.90C456.12 37.50 448.47 37.63 448.05 38.05C447.76 38.34 447.77 38.34 448.29 38.08C449.11 37.67 456.57 37.78 457.18 38.20C457.67 38.54 457.67 38.54 457.67 38.32ZM409.31 26.56C409.24 24.14 409.06 23.66 408.18 23.67L407.75 23.68L408.20 23.93C408.95 24.33 409.07 24.74 409.16 27.42C409.20 28.79 409.27 29.65 409.30 29.33C409.33 29.01 409.34 27.76 409.31 26.56ZM436.37 28.88C436.80 28.38 437.11 27.63 437.31 26.57C437.54 25.37 437.46 25.07 436.82 24.74C436.40 24.52 436.35 24.52 436.44 24.75C436.49 24.89 436.59 25.00 436.66 25.00C436.95 25.00 437.20 26.00 437.08 26.70C436.81 28.37 436.36 28.82 434.75 29.01L433.75 29.12L434.93 29.14C435.87 29.16 436.17 29.11 436.37 28.88ZM385.28 25.04C385.39 24.24 384.94 23.67 384.21 23.67L383.75 23.67L384.30 24.00C384.96 24.41 385.11 24.74 384.88 25.32C384.41 26.49 384.41 26.45 384.82 26.07C385.03 25.87 385.23 25.43 385.28 25.04ZM219.83 118.11C221.08 117.78 221.30 116.62 220.39 115.06C219.94 114.29 219.35 113.98 217.76 113.68C216.57 113.46 214.71 112.74 214.25 112.33C214.07 112.16 213.57 111.78 213.14 111.47C210.05 109.26 208.31 107.26 206.62 103.98C206.22 103.19 205.74 102.33 205.55 102.06C205.18 101.55 204.47 99.84 204.17 98.75C204.07 98.38 203.84 97.82 203.67 97.50C203.49 97.18 203.23 96.65 203.08 96.33C202.93 96.01 202.01 94.14 201.04 92.17C199.42 88.87 198.17 86.00 198.17 85.58C198.17 85.49 197.83 84.82 197.43 84.11C197.02 83.39 196.56 82.47 196.40 82.06C196.24 81.65 195.98 81.14 195.81 80.92C195.49 80.52 193.85 76.89 192.90 74.50C192.21 72.76 191.44 71.21 190.81 70.28C190.55 69.90 190.29 69.32 190.23 69.00C190.17 68.68 189.95 68.19 189.74 67.92C189.53 67.64 189.06 66.63 188.70 65.67C188.33 64.70 187.70 63.24 187.28 62.42C186.87 61.59 186.44 60.62 186.33 60.25C186.21 59.88 185.86 59.22 185.56 58.77C185.25 58.33 185.00 57.89 185.00 57.80C185.00 57.71 184.86 57.44 184.70 57.19C184.53 56.95 184.24 56.34 184.05 55.83C183.20 53.60 181.84 50.47 181.51 50.02C181.32 49.74 181.07 49.27 180.97 48.97C180.87 48.66 180.65 48.23 180.50 48.00C180.34 47.77 180.17 47.39 180.11 47.15C180.05 46.92 179.71 46.21 179.34 45.57C178.97 44.93 178.43 43.74 178.15 42.92C177.70 41.62 176.78 39.66 175.10 36.42C174.08 34.44 172.83 31.64 172.34 30.25C172.05 29.43 171.64 28.49 171.42 28.17C171.20 27.85 170.78 27.03 170.49 26.35C170.20 25.67 169.83 24.92 169.67 24.68C169.21 24.01 168.70 23.15 168.29 22.33C167.20 20.17 165.42 18.13 163.50 16.83C163.18 16.61 162.55 16.11 162.11 15.72C161.66 15.32 161.21 15.00 161.09 15.00C160.98 15.00 160.52 14.74 160.07 14.42C159.62 14.10 159.14 13.83 159.00 13.83C158.86 13.83 158.48 13.69 158.16 13.52C157.84 13.35 157.32 13.15 157.00 13.09C156.68 13.02 156.15 12.83 155.83 12.67C154.49 11.99 153.21 11.94 137.96 11.88C121.33 11.82 122.48 11.73 121.74 13.19C120.89 14.86 121.55 16.44 123.30 16.92C123.82 17.07 124.68 17.41 125.20 17.68C125.72 17.95 126.26 18.17 126.39 18.17C126.67 18.17 128.55 19.28 129.66 20.11C130.08 20.42 130.65 20.78 130.93 20.91C131.75 21.29 135.35 26.44 135.83 27.92C135.95 28.28 136.22 28.81 136.42 29.08C136.83 29.64 137.83 31.68 137.83 31.95C137.83 32.34 140.22 37.39 142.49 41.83C142.84 42.52 143.41 43.87 143.75 44.83C144.09 45.80 144.48 46.70 144.60 46.85C144.73 46.99 145.10 47.72 145.42 48.47C145.74 49.21 146.34 50.38 146.74 51.07C147.15 51.75 147.59 52.67 147.72 53.11C147.86 53.55 148.28 54.57 148.65 55.37C149.02 56.17 149.48 57.28 149.67 57.83C149.85 58.38 150.29 59.30 150.64 59.87C150.99 60.45 151.42 61.28 151.59 61.73C151.76 62.18 152.07 62.76 152.29 63.02C152.50 63.27 152.97 64.29 153.32 65.28C153.68 66.27 154.39 67.92 154.90 68.95C155.41 69.97 155.83 70.93 155.83 71.09C155.83 71.34 156.62 72.77 157.34 73.84C157.49 74.07 157.67 74.44 157.73 74.67C157.80 74.90 158.06 75.53 158.33 76.08C158.59 76.63 159.09 77.81 159.43 78.71C159.77 79.60 160.23 80.59 160.44 80.90C160.65 81.21 160.93 81.76 161.06 82.11C161.68 83.79 162.05 84.58 162.41 85.06C162.95 85.79 163.60 87.12 163.83 88.00C163.94 88.41 164.37 89.46 164.78 90.33C165.20 91.20 165.90 92.70 166.36 93.67C166.81 94.63 167.25 95.54 167.34 95.70C168.55 97.93 168.97 98.84 169.44 100.22C169.94 101.66 170.27 102.42 170.82 103.33C170.90 103.47 171.36 104.39 171.83 105.37C172.30 106.35 172.88 107.44 173.12 107.78C173.35 108.13 173.65 108.72 173.78 109.09C173.90 109.46 174.29 110.12 174.63 110.54C174.97 110.97 175.50 111.65 175.80 112.06C176.69 113.26 180.06 116.03 181.25 116.53C184.06 117.72 185.04 118.06 186.00 118.16C187.96 118.38 218.99 118.33 219.83 118.11ZM413.26 116.99C417.03 116.57 418.78 115.77 421.09 113.43C422.01 112.49 422.37 111.98 422.76 111.03C423.03 110.37 423.30 109.83 423.36 109.83C423.50 109.83 423.63 110.40 423.77 111.59C423.99 113.62 425.93 115.84 428.03 116.48C430.78 117.31 436.15 117.32 438.67 116.50C439.17 116.34 439.82 116.15 440.11 116.09C440.64 115.98 442.28 114.90 443.02 114.17C443.59 113.61 444.80 111.97 445.49 110.83C447.01 108.33 446.97 104.79 445.39 102.64C444.52 101.47 444.51 101.38 445.21 101.09C445.99 100.76 448.04 98.70 448.36 97.92C449.38 95.43 449.65 94.05 449.36 92.70C448.34 87.98 444.87 86.41 437.11 87.17C433.50 87.52 431.72 88.53 429.17 91.68C428.20 92.87 427.94 93.36 427.64 94.58C427.06 96.89 427.45 99.34 428.58 100.50C429.32 101.25 429.31 101.37 428.55 101.73C428.21 101.90 427.82 102.18 427.69 102.36C427.57 102.55 427.25 102.82 427.00 102.98C426.31 103.39 425.40 104.56 425.06 105.46C424.79 106.18 424.48 106.67 424.28 106.67C424.24 106.67 424.17 106.34 424.11 105.94C424.01 105.19 423.02 102.92 422.46 102.16C422.08 101.63 422.20 101.28 422.90 100.84C423.19 100.66 424.01 99.88 424.72 99.10C426.45 97.19 426.89 96.05 426.79 93.58C426.74 92.31 426.64 91.71 426.35 91.05C425.87 89.98 424.17 88.30 423.06 87.82C420.28 86.61 413.31 86.78 410.61 88.12C409.92 88.46 407.83 90.09 407.53 90.52C407.39 90.72 407.00 91.14 406.66 91.45C404.69 93.23 404.21 98.50 405.84 100.53C406.44 101.28 406.45 101.43 405.93 101.70C405.14 102.12 403.32 103.87 402.75 104.77C401.36 106.94 401.12 107.70 401.11 110.08C401.10 112.23 401.11 112.26 401.65 113.28C402.68 115.21 404.54 116.48 406.83 116.82C407.52 116.92 408.27 117.03 408.50 117.06C409.40 117.19 411.76 117.16 413.26 116.99ZM457.04 116.91C457.98 116.77 459.24 116.50 459.83 116.30C461.08 115.89 463.70 114.16 464.21 113.42C464.40 113.14 464.80 112.65 465.09 112.33C466.00 111.36 467.97 107.91 468.41 106.53C468.79 105.35 468.92 104.88 469.57 102.46C470.30 99.70 470.49 94.53 469.93 92.50C469.33 90.27 467.59 88.24 465.75 87.60C462.85 86.61 457.61 87.08 455.94 88.48C455.65 88.73 455.08 89.14 454.67 89.41C453.08 90.43 451.97 91.81 450.76 94.28C449.79 96.27 449.73 96.61 449.80 100.43L449.83 102.11L450.62 103.35C452.36 106.06 453.81 106.63 458.56 106.44C460.04 106.39 461.51 106.27 461.83 106.20C463.04 105.90 463.13 106.35 462.18 107.97C460.80 110.32 459.21 111.62 457.36 111.90C455.87 112.13 453.19 112.12 450.71 111.87C448.25 111.63 447.94 111.71 447.49 112.74C447.04 113.76 446.80 115.12 447.00 115.50C447.69 116.80 452.90 117.53 457.04 116.91ZM321.11 116.27C322.78 115.72 323.99 114.84 326.22 112.58C327.71 111.08 327.95 110.74 328.74 109.08C330.01 106.41 330.17 106.06 330.17 105.79C330.17 105.66 330.39 104.90 330.67 104.11C330.94 103.32 331.17 102.49 331.17 102.28C331.17 102.07 331.37 101.33 331.62 100.65C332.04 99.47 332.07 99.27 332.07 96.17C332.08 92.96 332.07 92.90 331.62 91.95C331.37 91.42 331.17 90.91 331.17 90.82C331.17 90.51 329.83 88.35 329.37 87.91C328.76 87.33 328.34 87.12 326.49 86.47L324.92 85.92L319.67 85.92C313.36 85.92 313.60 85.86 312.85 87.57C312.15 89.16 311.83 90.24 311.83 91.01C311.83 91.35 311.72 91.95 311.58 92.35C311.44 92.75 311.25 93.60 311.16 94.25C311.06 94.89 310.88 95.79 310.75 96.25C310.25 97.94 309.85 99.95 309.74 101.25C309.68 101.98 309.49 102.85 309.34 103.17C309.18 103.49 309.00 104.13 308.94 104.59C308.88 105.05 308.61 106.01 308.33 106.73C308.06 107.44 307.83 108.21 307.83 108.44C307.83 108.67 307.68 109.45 307.50 110.17C307.32 110.89 307.10 111.92 307.01 112.45C306.93 112.98 306.68 113.88 306.47 114.45L306.09 115.49L306.44 115.85C306.64 116.05 307.20 116.35 307.69 116.52C308.51 116.81 309.03 116.83 314.17 116.78C319.73 116.73 319.75 116.73 321.11 116.27ZM332.31 116.43C333.01 116.07 333.77 114.90 334.36 113.28C334.91 111.78 335.57 110.56 336.32 109.67L336.81 109.08L341.04 109.03C344.69 108.99 345.31 109.02 345.49 109.24C345.64 109.41 345.73 110.39 345.78 112.37C345.87 115.75 345.98 116.21 346.72 116.52C347.47 116.84 349.36 116.80 349.90 116.44C350.80 115.85 350.88 115.45 350.68 112.11C350.59 110.45 350.46 105.60 350.41 101.33C350.28 92.09 350.11 87.42 349.86 86.79C349.57 86.08 349.01 85.95 346.17 85.93C342.78 85.91 342.47 86.07 341.67 88.20C341.48 88.69 341.09 89.48 340.79 89.97C339.87 91.48 337.18 96.57 336.94 97.26C336.88 97.44 336.64 97.88 336.42 98.25C336.19 98.62 335.88 99.33 335.74 99.83C335.59 100.33 335.33 100.93 335.17 101.16C334.64 101.91 334.00 103.05 333.39 104.33C333.06 105.02 332.69 105.70 332.57 105.84C332.44 105.99 332.00 106.91 331.59 107.90C331.17 108.89 330.69 109.90 330.52 110.14C330.35 110.38 329.95 111.15 329.63 111.83C329.31 112.52 328.77 113.50 328.44 114.00C327.71 115.09 327.69 115.71 328.36 116.22C329.23 116.86 331.27 116.97 332.31 116.43ZM367.56 116.68C368.78 116.39 369.83 114.84 369.83 113.30C369.83 111.94 369.79 111.93 363.96 111.83C358.78 111.75 358.50 111.70 358.75 111.03C358.80 110.90 358.88 110.49 358.94 110.11C359.00 109.73 359.23 108.86 359.46 108.17C359.81 107.11 360.67 102.62 361.16 99.32C361.24 98.80 361.47 98.06 361.67 97.66C361.87 97.26 362.11 96.39 362.19 95.73C362.27 95.07 362.45 94.26 362.59 93.94C362.72 93.61 362.91 92.83 362.99 92.21C363.08 91.58 363.36 90.62 363.60 90.07C364.19 88.77 364.22 86.76 363.67 86.30C362.65 85.47 359.17 85.91 359.17 86.87C359.17 86.97 358.97 87.46 358.73 87.97C358.33 88.81 358.02 90.19 357.42 93.75C356.82 97.30 356.66 98.05 356.28 99.03C356.05 99.61 355.83 100.58 355.77 101.20C355.72 101.81 355.56 102.60 355.41 102.95C355.26 103.30 355.07 104.05 354.99 104.63C354.90 105.21 354.73 105.84 354.60 106.05C354.33 106.48 353.64 109.46 353.14 112.33C353.06 112.84 352.83 113.69 352.63 114.22C352.13 115.61 352.28 115.95 353.67 116.44C354.72 116.81 354.92 116.82 360.83 116.82C364.18 116.82 367.21 116.76 367.56 116.68ZM392.22 116.59C393.44 116.16 394.17 115.01 394.17 113.52C394.17 113.06 394.31 112.32 394.48 111.88C394.65 111.44 394.85 110.75 394.91 110.33C394.98 109.92 395.25 108.91 395.51 108.08C395.77 107.26 396.03 106.25 396.09 105.83C396.14 105.42 396.29 104.60 396.42 104.00C396.54 103.40 396.88 101.72 397.17 100.26C397.46 98.80 397.77 97.42 397.87 97.18C397.96 96.94 398.10 96.20 398.18 95.52C398.26 94.84 398.48 93.82 398.67 93.25C398.86 92.67 399.08 91.84 399.16 91.40C399.23 90.95 399.45 90.18 399.63 89.68C400.04 88.57 399.93 88.19 399.10 87.77C397.66 87.06 395.50 87.28 394.05 88.30C393.70 88.55 393.15 88.89 392.83 89.06C391.42 89.79 390.77 90.17 390.52 90.40C390.37 90.53 389.65 90.96 388.92 91.35C388.18 91.74 387.28 92.22 386.92 92.42C386.51 92.64 386.10 93.04 385.86 93.47L385.47 94.17L385.78 95.46C386.26 97.51 386.69 97.69 388.71 96.66C389.24 96.39 389.76 96.17 389.88 96.17C389.99 96.17 390.31 96.04 390.58 95.90C390.86 95.75 391.56 95.41 392.15 95.15L393.21 94.66L393.10 95.21C393.03 95.51 392.92 96.28 392.85 96.92C392.77 97.59 392.52 98.49 392.27 99.02C392.01 99.59 391.83 100.24 391.83 100.68C391.83 101.09 391.65 102.02 391.42 102.75C391.19 103.48 391.00 104.26 391.00 104.47C391.00 104.68 390.74 105.64 390.42 106.59C390.10 107.55 389.83 108.56 389.83 108.84C389.83 109.11 389.68 109.88 389.50 110.54C389.32 111.20 389.17 111.96 389.17 112.22C389.17 112.49 389.00 113.33 388.80 114.09C388.44 115.47 388.44 115.49 388.76 115.85C389.12 116.24 389.62 116.48 390.50 116.67C391.35 116.85 391.51 116.84 392.22 116.59ZM408.90 112.18C407.06 111.53 406.89 111.42 406.66 110.73C406.13 109.12 406.86 107.04 408.35 105.88C410.17 104.46 410.75 104.28 413.56 104.20L416.04 104.14L417.12 104.69C418.38 105.32 418.64 105.66 418.77 106.77C418.90 107.84 418.62 108.49 417.44 109.78C416.33 110.99 415.12 111.83 414.49 111.83C414.24 111.83 413.71 111.98 413.31 112.15C412.02 112.72 410.46 112.73 408.90 112.18ZM431.76 112.25C431.22 112.02 430.61 111.83 430.40 111.83C430.19 111.83 429.81 111.65 429.55 111.43C429.10 111.04 429.08 110.98 429.08 109.33L429.08 107.64L430.25 106.52C430.97 105.84 431.87 105.19 432.58 104.83C433.73 104.27 433.79 104.25 436.18 104.20C438.53 104.15 438.64 104.16 439.56 104.59C440.82 105.19 441.25 105.80 441.24 107.00C441.23 109.05 439.23 111.38 437.10 111.83C436.72 111.91 436.10 112.09 435.71 112.24C434.39 112.72 432.88 112.73 431.76 112.25ZM312.93 111.62C312.62 111.39 312.62 111.35 312.98 109.73C313.19 108.83 313.46 107.52 313.59 106.83C313.73 106.15 313.91 105.37 314.00 105.10C314.09 104.83 314.17 104.22 314.17 103.73C314.17 103.24 314.31 102.48 314.49 102.03C314.67 101.57 314.93 100.61 315.07 99.87C315.20 99.14 315.51 98.11 315.74 97.58C315.99 97.03 316.17 96.32 316.17 95.89C316.17 95.49 316.31 94.72 316.49 94.18C316.68 93.65 316.87 92.88 316.93 92.48C317.08 91.52 317.44 90.84 317.80 90.82C321.41 90.69 324.69 90.89 325.30 91.28C326.39 91.97 326.86 94.88 326.43 98.35C326.27 99.65 326.08 100.87 326.01 101.07C325.93 101.26 325.79 101.96 325.68 102.62C325.26 105.35 323.19 108.82 320.74 110.92L319.77 111.75L316.51 111.80C313.91 111.84 313.19 111.80 312.93 111.62ZM344.79 104.07C344.74 104.02 343.70 103.97 342.48 103.96C339.83 103.94 339.67 103.91 339.67 103.42C339.67 102.78 340.98 99.96 341.77 98.89C341.99 98.59 342.17 98.26 342.17 98.15C342.17 97.91 344.47 93.71 344.67 93.58C344.95 93.41 345.06 94.25 345.34 98.75C345.59 102.79 345.60 103.47 345.39 103.79C345.16 104.16 344.97 104.25 344.79 104.07ZM456.92 101.69C455.82 101.57 454.68 100.14 454.67 98.89C454.67 98.25 455.12 96.24 455.37 95.76C455.97 94.62 457.87 92.91 459.12 92.39C459.97 92.03 462.76 92.03 463.44 92.39C465.13 93.26 465.80 95.86 465.10 98.88C464.75 100.42 464.46 100.75 463.28 100.91C462.81 100.97 462.08 101.17 461.67 101.36C460.94 101.69 458.44 101.86 456.92 101.69ZM412.58 99.01C411.51 98.83 410.56 98.25 410.35 97.65C410.09 96.90 410.12 95.60 410.42 94.89C410.78 94.02 412.37 92.55 413.21 92.31C414.28 92.00 419.44 92.02 420.08 92.34C421.72 93.14 421.36 96.32 419.49 97.57C417.82 98.68 417.01 98.95 415.08 99.04C414.07 99.08 412.95 99.07 412.58 99.01ZM435.15 99.02C434.26 98.89 433.23 98.18 432.97 97.53C432.88 97.28 432.84 96.57 432.88 95.95C432.95 94.93 433.02 94.75 433.61 94.05C434.96 92.45 435.27 92.30 437.41 92.12C438.65 92.02 439.96 92.02 441.11 92.12C442.81 92.28 442.92 92.31 443.36 92.81C444.53 94.12 443.61 96.84 441.67 97.82C441.35 97.99 440.75 98.31 440.33 98.55C439.69 98.92 439.33 98.99 437.75 99.06C436.74 99.11 435.57 99.09 435.15 99.02ZM426.72 54.61C427.07 54.46 427.86 54.29 428.47 54.23C430.33 54.05 430.52 53.92 431.23 52.26C431.58 51.46 431.93 50.38 432.02 49.86C432.29 48.34 433.53 42.75 433.94 41.22C434.25 40.04 434.24 38.59 433.91 38.26C433.49 37.84 433.11 37.81 429.21 37.87C424.93 37.92 425.12 37.85 424.52 39.66C423.97 41.32 424.03 41.74 424.84 42.07C425.21 42.21 425.90 42.34 426.38 42.35C427.62 42.37 428.09 42.54 428.04 42.93C427.90 44.07 427.68 45.28 427.36 46.58C427.16 47.41 426.97 48.27 426.92 48.50C426.72 49.63 425.73 49.93 422.33 49.90C419.29 49.88 418.60 49.55 418.10 47.84C417.80 46.82 417.74 43.37 418.00 42.24C418.08 41.86 418.23 40.80 418.31 39.88C418.40 38.94 418.58 38.03 418.72 37.81C418.86 37.59 419.02 37.16 419.09 36.85C419.15 36.54 419.42 35.92 419.69 35.47C419.95 35.02 420.17 34.54 420.17 34.40C420.17 33.54 422.17 30.90 423.71 29.75C425.77 28.20 428.79 27.86 432.75 28.74C435.68 29.38 436.76 28.86 437.08 26.64C437.21 25.78 437.05 25.34 436.33 24.64C435.86 24.18 435.63 24.12 432.49 23.60C430.68 23.30 426.40 23.24 425.50 23.51C425.18 23.60 424.56 23.75 424.12 23.84C423.68 23.92 422.99 24.22 422.59 24.50C422.19 24.77 421.81 25.00 421.75 25.00C421.29 25.00 418.15 27.90 416.94 29.43C416.23 30.34 415.32 32.06 415.01 33.08C414.90 33.45 414.75 33.90 414.67 34.08C413.98 35.66 413.83 36.12 413.83 36.63C413.83 36.96 413.65 37.76 413.43 38.40C412.74 40.41 412.31 45.68 412.66 47.74C412.97 49.58 413.80 51.58 414.57 52.35C414.94 52.71 415.28 53.00 415.34 53.00C415.40 53.00 415.78 53.26 416.18 53.58C416.59 53.90 417.05 54.16 417.21 54.17C417.38 54.17 417.79 54.29 418.13 54.43C419.20 54.89 420.16 54.98 423.17 54.93C425.40 54.89 426.23 54.82 426.72 54.61ZM449.90 54.59C450.25 54.44 451.08 54.27 451.73 54.22C453.15 54.10 453.74 53.84 454.09 53.15C454.36 52.63 455.16 49.05 455.17 48.36C455.17 48.15 455.39 47.41 455.67 46.72C455.94 46.04 456.17 45.18 456.17 44.83C456.17 44.47 456.35 43.60 456.58 42.88C456.81 42.17 457.00 41.43 457.00 41.25C457.00 41.07 457.16 40.41 457.36 39.79C457.79 38.48 457.69 38.25 456.57 37.99C455.53 37.75 448.83 37.80 448.34 38.05C447.41 38.52 447.01 40.94 447.73 41.77C448.08 42.18 448.26 42.24 449.52 42.32C451.62 42.47 451.54 42.28 450.90 45.54C450.46 47.77 449.77 49.53 449.27 49.72C449.13 49.77 448.09 49.87 446.95 49.93C444.06 50.09 442.87 49.86 441.91 48.94C441.02 48.08 440.91 47.42 441.05 43.68C441.13 41.33 441.19 40.95 441.65 39.67C441.94 38.89 442.17 38.10 442.17 37.92C442.17 37.18 443.74 33.34 444.59 31.99C445.25 30.94 447.33 29.29 448.61 28.78C450.18 28.17 452.60 28.06 454.68 28.50C459.02 29.43 460.17 29.03 460.17 26.59C460.17 24.66 459.55 24.13 456.93 23.82C456.19 23.73 455.28 23.59 454.92 23.50C453.82 23.24 449.18 23.29 448.23 23.58C447.78 23.72 447.27 23.83 447.08 23.83C446.90 23.83 446.50 24.00 446.19 24.21C445.87 24.41 445.30 24.77 444.91 25.00C442.53 26.40 440.82 28.20 439.43 30.78C438.89 31.77 438.36 32.70 438.24 32.83C438.12 32.97 437.72 34.00 437.35 35.12C436.98 36.25 436.60 37.31 436.50 37.50C436.01 38.42 435.66 41.56 435.66 45.03C435.67 48.37 435.82 49.36 436.53 50.67C437.01 51.54 438.42 53.17 438.70 53.17C438.78 53.17 439.15 53.39 439.53 53.67C439.91 53.94 440.34 54.17 440.50 54.17C440.65 54.17 441.30 54.36 441.93 54.59C443.04 55.00 443.19 55.01 446.17 54.94C448.56 54.88 449.39 54.81 449.90 54.59ZM480.96 54.52C481.34 54.32 481.84 54.17 482.06 54.17C482.64 54.17 485.42 52.53 486.14 51.77C486.48 51.41 487.18 50.68 487.71 50.15C488.24 49.62 488.67 49.10 488.67 49.01C488.67 48.91 488.92 48.55 489.24 48.20C489.85 47.53 490.60 45.80 491.24 43.60C491.46 42.86 491.77 41.95 491.94 41.58C492.21 40.98 492.24 40.30 492.24 34.74L492.25 28.56L491.82 27.90C491.58 27.54 491.27 27.06 491.13 26.83C490.28 25.47 488.35 24.14 486.53 23.67C483.64 22.94 479.23 23.39 477.83 24.56C477.54 24.80 477.24 25.00 477.15 25.00C476.36 25.00 472.66 28.53 472.01 29.92C471.79 30.38 471.48 30.94 471.33 31.17C471.17 31.40 470.99 31.77 470.92 32.00C470.85 32.23 470.57 32.69 470.31 33.02C470.05 33.36 469.83 33.74 469.83 33.87C469.83 34.00 469.65 34.66 469.42 35.33C469.19 36.01 469.00 36.72 469.00 36.93C469.00 37.13 468.82 37.70 468.59 38.19C468.00 39.50 467.82 40.96 467.83 44.67C467.83 48.34 467.93 49.06 468.70 50.56C469.24 51.63 470.41 53.00 470.78 53.00C470.90 53.00 471.29 53.26 471.64 53.58C472.00 53.90 472.40 54.17 472.54 54.17C472.68 54.17 473.12 54.29 473.52 54.44C474.76 54.90 475.50 54.98 477.93 54.93C479.92 54.88 480.38 54.82 480.96 54.52ZM319.47 54.21C320.11 53.88 320.70 52.45 321.00 50.57C321.09 50.01 321.34 49.15 321.57 48.66C321.80 48.17 322.03 47.35 322.09 46.84C322.15 46.33 322.33 45.35 322.50 44.67C322.67 43.98 322.85 43.08 322.91 42.67C322.97 42.25 323.19 41.32 323.41 40.58C324.02 38.46 324.33 37.07 324.33 36.46C324.33 36.15 324.48 35.30 324.66 34.57C324.84 33.85 325.06 32.78 325.15 32.20C325.24 31.62 325.51 30.73 325.74 30.22C326.01 29.63 326.17 29.00 326.17 28.48C326.17 28.04 326.27 27.39 326.40 27.05C327.28 24.71 326.65 23.67 324.34 23.67C322.18 23.67 321.76 24.10 321.26 26.75C320.79 29.25 320.21 31.92 320.02 32.39C319.92 32.64 319.83 33.13 319.83 33.47C319.84 33.81 319.65 34.76 319.42 35.58C319.20 36.41 318.91 37.50 318.78 38.00C318.65 38.50 318.38 39.35 318.19 39.87C317.99 40.40 317.83 41.07 317.84 41.37C317.84 41.98 317.15 45.03 316.65 46.58C316.48 47.13 316.15 48.55 315.92 49.72C315.12 53.81 315.37 54.50 317.65 54.50C318.53 54.50 319.09 54.41 319.47 54.21ZM328.21 54.27C328.51 54.15 328.87 53.90 329.02 53.73C329.39 53.31 330.01 50.90 330.18 49.24C330.25 48.50 330.47 47.50 330.66 47.01C330.85 46.53 331.07 45.71 331.15 45.19C331.23 44.67 331.49 43.80 331.73 43.25C331.97 42.70 332.16 41.98 332.16 41.66C332.16 41.33 332.28 40.67 332.43 40.19C332.57 39.70 332.79 38.72 332.92 38.00C333.04 37.28 333.26 36.47 333.40 36.20C333.54 35.94 333.70 35.31 333.76 34.82C333.81 34.32 333.94 33.66 334.04 33.35L334.21 32.78L334.51 33.18C334.67 33.40 334.86 34.02 334.92 34.57C334.99 35.12 335.19 35.98 335.38 36.49C335.58 37.04 335.76 38.09 335.83 39.08C335.89 40.00 336.03 41.09 336.13 41.50C336.40 42.56 336.81 44.75 337.16 47.00C337.33 48.05 337.54 49.22 337.65 49.58C337.75 49.95 337.83 50.56 337.83 50.94C337.83 51.32 337.98 52.12 338.17 52.72C338.65 54.28 339.14 54.50 342.18 54.50C344.75 54.50 344.88 54.45 345.59 53.21C345.91 52.63 346.08 52.04 346.18 51.04C346.26 50.29 346.45 49.39 346.59 49.04C346.74 48.70 346.96 47.87 347.09 47.21C347.21 46.55 347.48 45.65 347.67 45.21C347.86 44.77 348.06 44.04 348.10 43.58C348.15 43.12 348.33 42.19 348.51 41.50C348.68 40.81 348.94 39.73 349.07 39.08C349.20 38.44 349.50 37.20 349.73 36.33C349.96 35.46 350.23 34.08 350.33 33.25C350.44 32.43 350.62 31.38 350.75 30.92C350.87 30.46 351.02 29.69 351.08 29.20C351.15 28.72 351.42 27.75 351.70 27.04C352.27 25.56 352.24 24.57 351.61 23.98C351.29 23.68 351.08 23.65 349.69 23.70C348.20 23.75 348.12 23.77 347.68 24.27C347.22 24.77 346.50 26.95 346.50 27.84C346.49 28.07 346.34 28.58 346.16 28.98C345.98 29.38 345.83 30.06 345.83 30.50C345.83 30.94 345.67 31.81 345.48 32.44C345.28 33.07 345.03 34.03 344.91 34.58C344.80 35.13 344.51 36.13 344.27 36.79C344.03 37.45 343.83 38.25 343.83 38.56C343.83 38.87 343.69 39.58 343.51 40.14C343.33 40.70 343.10 41.62 343.00 42.18C342.81 43.24 342.37 44.33 342.14 44.33C341.81 44.33 341.27 42.67 341.10 41.14C341.05 40.71 340.87 39.93 340.69 39.39C340.51 38.86 340.32 37.70 340.26 36.83C340.21 35.96 340.06 34.80 339.93 34.25C339.80 33.70 339.65 32.84 339.58 32.33C339.52 31.83 339.40 31.30 339.32 31.15C339.24 31.00 339.03 29.88 338.84 28.65C338.34 25.36 337.96 24.20 337.24 23.90C336.43 23.56 332.50 23.57 331.83 23.92C331.30 24.19 330.83 24.94 330.83 25.51C330.83 25.70 330.61 26.42 330.33 27.11C330.06 27.80 329.83 28.60 329.83 28.89C329.83 29.19 329.72 29.84 329.58 30.34C329.44 30.84 329.18 31.89 329.01 32.67C328.83 33.45 328.49 34.60 328.26 35.22C328.02 35.83 327.83 36.62 327.83 36.96C327.83 37.30 327.72 37.95 327.58 38.39C327.45 38.84 327.23 39.81 327.10 40.56C326.97 41.31 326.78 42.13 326.68 42.40C326.34 43.28 325.67 46.68 325.67 47.52C325.67 47.98 325.52 48.71 325.35 49.14C325.17 49.57 324.98 50.25 324.92 50.67C324.87 51.08 324.66 51.92 324.46 52.53C324.17 53.44 324.15 53.69 324.32 53.90C324.76 54.44 327.26 54.68 328.21 54.27ZM370.78 54.07C371.07 53.86 371.67 52.92 372.33 51.62C372.93 50.46 373.57 49.30 373.76 49.05C373.95 48.79 374.24 48.21 374.41 47.75C374.58 47.29 375.04 46.32 375.43 45.58C375.82 44.85 376.25 43.81 376.39 43.27C376.53 42.73 376.97 41.72 377.37 41.02C377.77 40.32 378.35 39.23 378.67 38.58C378.98 37.94 379.40 37.19 379.60 36.92C379.80 36.64 380.28 35.63 380.66 34.67C381.04 33.70 381.54 32.60 381.76 32.22C381.98 31.84 382.17 31.34 382.17 31.12C382.17 30.90 382.39 30.39 382.66 29.98C382.94 29.58 383.16 29.17 383.16 29.07C383.17 28.97 383.38 28.59 383.64 28.23C384.16 27.51 384.85 25.69 384.89 24.93C384.93 24.10 384.10 23.67 382.46 23.67C380.52 23.67 380.19 23.87 379.42 25.55C379.08 26.30 378.58 27.39 378.32 27.97C378.05 28.54 377.83 29.11 377.83 29.22C377.83 29.33 377.65 29.72 377.42 30.08C377.20 30.45 377.01 30.87 377.01 31.03C377.00 31.18 376.74 31.62 376.42 32.00C376.10 32.38 375.83 32.80 375.83 32.93C375.83 33.14 374.50 35.81 374.18 36.25C374.11 36.34 373.85 37.02 373.59 37.75C373.18 38.90 372.41 40.54 372.01 41.08C371.95 41.18 371.81 41.55 371.70 41.92C371.60 42.28 371.13 43.18 370.67 43.91C370.21 44.64 369.71 45.57 369.56 45.99C368.98 47.58 368.84 47.83 368.60 47.83C368.22 47.83 368.19 47.20 368.08 36.52C368.03 30.98 367.91 26.25 367.82 25.77C367.73 25.30 367.62 24.76 367.58 24.56C367.41 23.78 364.79 23.36 363.60 23.92C362.34 24.52 362.35 24.46 362.75 37.25C362.89 41.65 363.06 47.11 363.13 49.39L363.25 53.53L363.81 54.03L364.37 54.53L367.34 54.47C370.02 54.42 370.36 54.38 370.78 54.07ZM384.86 54.10C385.39 53.85 385.53 53.65 385.82 52.79C386.01 52.23 386.17 51.57 386.17 51.32C386.17 51.07 386.27 50.32 386.40 49.64C386.53 48.97 386.76 47.67 386.91 46.75C387.06 45.83 387.40 44.40 387.67 43.57C387.94 42.74 388.17 41.84 388.17 41.56C388.17 41.29 388.28 40.66 388.42 40.16C388.56 39.66 388.78 38.73 388.92 38.08C389.06 37.44 389.36 36.49 389.58 35.96C389.81 35.43 390.07 34.40 390.16 33.66C390.25 32.92 390.37 32.24 390.42 32.16C390.47 32.07 390.66 31.26 390.84 30.35C391.02 29.44 391.27 28.40 391.40 28.05C391.53 27.70 391.73 26.84 391.84 26.13C392.16 24.14 391.70 23.67 389.45 23.67C388.07 23.67 387.33 24.00 387.04 24.77C386.14 27.16 385.83 28.09 385.83 28.48C385.83 28.73 385.69 29.50 385.52 30.18C385.34 30.86 385.12 31.92 385.01 32.52C384.91 33.13 384.69 33.96 384.51 34.36C384.33 34.76 383.96 36.50 383.67 38.23C383.39 39.97 383.13 41.43 383.09 41.49C383.06 41.54 382.95 42.17 382.85 42.88C382.75 43.61 382.49 44.53 382.25 45.00C381.99 45.50 381.83 46.10 381.83 46.55C381.83 46.95 381.68 47.72 381.49 48.27C381.31 48.81 381.09 49.74 381.00 50.33C380.91 50.93 380.69 51.73 380.51 52.12C379.90 53.36 380.13 53.95 381.33 54.31C382.20 54.57 384.14 54.45 384.86 54.10ZM391.50 54.29C391.74 54.17 392.22 53.54 392.62 52.83C393.00 52.14 393.49 51.32 393.69 51.00C393.90 50.68 394.23 50.04 394.42 49.58C394.91 48.42 395.59 47.39 396.04 47.14C396.49 46.89 401.07 46.74 402.90 46.91C404.83 47.09 404.73 46.89 404.94 50.92C405.11 54.17 405.46 54.57 408.02 54.47C410.20 54.39 410.07 54.67 410.14 49.62C410.18 46.13 410.08 43.25 409.74 38.17C409.44 33.54 409.30 31.19 409.19 28.33C409.11 26.26 408.98 24.77 408.86 24.54C408.46 23.81 407.87 23.67 405.15 23.67L402.62 23.67L402.10 24.22C401.82 24.52 401.36 25.18 401.10 25.68C400.83 26.18 400.44 26.80 400.22 27.05C400.01 27.31 399.83 27.60 399.83 27.70C399.83 28.01 398.52 30.84 398.17 31.28C397.99 31.52 397.83 31.88 397.83 32.08C397.83 32.29 397.69 32.63 397.52 32.85C396.98 33.56 395.92 35.39 395.52 36.33C395.30 36.84 394.84 37.77 394.50 38.42C394.15 39.06 393.78 39.88 393.66 40.25C393.55 40.62 393.35 41.06 393.23 41.25C393.10 41.43 393.00 41.70 393.00 41.86C393.00 42.01 392.75 42.47 392.45 42.86C392.15 43.26 391.80 43.85 391.68 44.17C391.55 44.49 391.23 45.03 390.96 45.38C390.70 45.73 390.22 46.59 389.90 47.30C389.58 48.00 388.98 49.24 388.57 50.05C386.72 53.64 386.95 54.50 389.75 54.50C390.48 54.50 391.27 54.40 391.50 54.29ZM462.00 54.09C462.46 53.67 462.78 52.90 462.93 51.88C462.99 51.44 463.21 50.58 463.42 49.97C463.63 49.35 464.00 47.81 464.24 46.55C465.37 40.59 465.55 39.71 465.78 39.17C465.91 38.85 466.09 38.01 466.18 37.30C466.27 36.60 466.46 35.70 466.60 35.30C466.74 34.91 466.93 34.13 467.02 33.58C467.11 33.03 467.37 32.20 467.60 31.74C467.84 31.25 468.07 30.37 468.15 29.66C468.23 28.97 468.38 28.20 468.49 27.93C468.79 27.17 468.91 24.96 468.68 24.53C468.33 23.87 467.59 23.63 466.06 23.69C464.94 23.74 464.61 23.81 464.36 24.08C464.02 24.43 463.31 26.72 463.02 28.36C462.93 28.88 462.74 29.57 462.61 29.88C462.37 30.46 461.79 33.28 461.58 34.92C461.52 35.38 461.40 36.02 461.32 36.35C461.24 36.67 461.07 37.54 460.94 38.27C460.81 39.00 460.51 40.08 460.27 40.68C460.03 41.29 459.83 42.07 459.83 42.43C459.83 42.79 459.65 43.68 459.43 44.42C459.21 45.15 458.92 46.20 458.78 46.75C458.64 47.30 458.38 48.35 458.19 49.08C457.16 53.09 457.16 53.70 458.15 54.26C458.83 54.64 461.52 54.52 462.00 54.09ZM475.48 49.76C474.44 49.47 474.43 49.46 473.72 48.28L473.11 47.25L473.12 44.67C473.13 42.34 473.17 41.96 473.55 40.88C473.79 40.21 474.03 39.31 474.09 38.88C474.23 37.83 474.88 35.80 475.72 33.78C476.36 32.24 476.49 32.05 477.79 30.83C478.59 30.08 479.66 29.28 480.33 28.93C481.39 28.37 481.60 28.32 482.98 28.31C484.33 28.29 484.58 28.33 485.43 28.76C487.41 29.76 487.77 30.78 487.61 34.92C487.50 37.91 487.02 40.48 486.27 42.06C486.03 42.56 485.83 43.10 485.83 43.24C485.83 44.29 482.93 48.33 481.58 49.16C480.42 49.88 477.10 50.20 475.48 49.76ZM398.66 41.86C398.42 41.78 398.46 41.15 398.73 40.85C399.07 40.45 400.77 37.46 400.92 36.99C400.98 36.77 401.13 36.47 401.25 36.33C401.58 35.95 402.18 34.69 402.44 33.85C402.80 32.68 403.57 31.26 403.88 31.20C404.26 31.12 404.30 31.58 404.40 36.86C404.46 40.32 404.43 41.52 404.28 41.64C404.10 41.79 399.05 41.99 398.66 41.86Z"/></svg>`;
+const LOGO_C = `<svg class="logo-c" role="img" aria-label="EAV, in viaggio dal 1889" xmlns="http://www.w3.org/2000/svg" viewBox="11.8 10.8 481.3 108.3"><path fill="#7E7E74" fill-rule="evenodd" d="M67.66 118.19C68.13 118.06 68.89 117.05 69.19 116.17C69.29 115.85 69.56 115.37 69.77 115.11C69.99 114.85 70.17 114.58 70.17 114.50C70.17 114.42 70.57 113.50 71.06 112.47C71.55 111.43 72.30 109.80 72.74 108.83C73.17 107.87 73.67 106.76 73.84 106.37C74.02 105.98 74.17 105.52 74.17 105.35C74.17 105.19 74.39 104.72 74.66 104.32C74.94 103.91 75.16 103.50 75.16 103.40C75.17 103.30 75.34 102.95 75.56 102.64C75.77 102.32 76.25 101.39 76.62 100.57C78.74 95.89 79.33 94.51 79.33 94.33C79.33 94.21 79.52 93.87 79.75 93.57C80.23 92.94 80.29 92.31 79.90 91.92C79.65 91.68 77.96 91.66 61.27 91.70C42.96 91.75 42.91 91.75 41.92 92.11C41.37 92.31 40.56 92.55 40.12 92.65C39.02 92.91 35.82 94.51 34.76 95.32C34.28 95.70 32.95 96.92 31.81 98.04C29.54 100.27 28.98 101.10 26.88 105.24C25.71 107.54 23.82 109.62 21.42 111.24C20.78 111.68 20.10 112.17 19.92 112.33C19.39 112.79 17.72 113.49 16.43 113.78C14.52 114.21 13.36 114.99 12.99 116.11C12.73 116.91 13.20 117.84 14.00 118.12C14.64 118.34 66.88 118.40 67.66 118.19ZM121.83 117.81C122.25 117.57 122.85 117.32 123.17 117.25C124.41 116.99 127.53 114.97 128.97 113.50C129.89 112.56 132.06 109.92 132.41 109.31C132.60 109.00 132.99 108.34 133.29 107.83C133.59 107.33 133.91 106.73 134.01 106.50C134.12 106.27 134.41 105.63 134.67 105.08C134.93 104.53 135.41 103.45 135.75 102.67C137.38 98.82 137.16 99.29 138.29 97.17C138.61 96.57 139.35 95.00 139.95 93.67C141.19 90.87 141.43 90.43 142.48 89.09C144.61 86.35 147.25 84.15 149.50 83.22C151.31 82.47 151.97 82.07 152.58 81.34C153.65 80.06 153.19 78.95 151.00 77.55C149.35 76.48 147.65 74.97 146.75 73.75C145.77 72.44 145.45 71.91 144.09 69.26C143.33 67.79 142.59 66.36 142.44 66.08C142.29 65.81 142.17 65.48 142.17 65.36C142.17 65.23 142.02 64.86 141.84 64.52C141.40 63.72 140.00 60.54 140.00 60.36C140.00 60.17 137.93 56.07 137.69 55.78C137.58 55.65 137.36 55.14 137.19 54.65C136.51 52.71 133.32 45.80 132.66 44.83C132.51 44.60 132.32 44.23 132.25 44.00C132.18 43.77 131.98 43.38 131.80 43.13C131.63 42.88 131.37 42.30 131.24 41.84C130.98 40.97 130.64 40.67 129.95 40.67C129.46 40.67 129.28 40.87 129.00 41.75C128.81 42.37 128.21 43.74 127.25 45.75C127.03 46.21 126.58 47.18 126.25 47.92C125.92 48.65 125.53 49.44 125.40 49.67C124.93 50.47 123.50 53.45 123.50 53.64C123.50 53.83 122.97 55.07 122.26 56.58C122.04 57.04 121.74 57.68 121.59 58.00C121.44 58.32 121.22 58.77 121.09 59.00C120.53 59.98 118.03 65.31 117.84 65.92C117.59 66.72 116.61 68.91 116.09 69.83C114.70 72.27 112.00 78.40 111.69 79.80C111.60 80.20 111.42 80.65 111.28 80.80C111.14 80.96 110.87 81.42 110.67 81.83C110.48 82.25 109.99 83.22 109.58 84.00C109.17 84.78 108.84 85.49 108.84 85.59C108.84 85.68 108.62 86.20 108.35 86.75C107.53 88.46 106.88 89.90 106.75 90.31C106.69 90.52 106.45 90.97 106.23 91.29C106.01 91.61 105.83 92.01 105.83 92.16C105.83 92.32 105.61 92.78 105.34 93.18C105.06 93.59 104.84 94.00 104.84 94.09C104.83 94.19 104.27 95.39 103.58 96.76C102.90 98.13 102.11 99.81 101.84 100.50C100.95 102.76 100.56 103.64 100.37 103.88C99.95 104.37 98.09 108.19 97.24 110.29C96.75 111.50 96.24 112.66 96.11 112.87C95.98 113.08 95.81 113.44 95.75 113.67C95.68 113.90 95.46 114.31 95.26 114.58C95.06 114.86 94.80 115.33 94.70 115.63C94.60 115.94 94.36 116.38 94.17 116.61C93.60 117.35 93.77 118.01 94.58 118.22C94.77 118.26 100.80 118.29 108.00 118.28L121.08 118.25L121.83 117.81ZM278.23 118.17C279.05 117.99 279.16 117.80 279.16 116.68C279.17 115.85 279.12 115.73 278.51 115.16C278.15 114.81 277.60 114.48 277.30 114.41C273.70 113.65 271.18 112.23 268.24 109.27L266.57 107.58L264.66 103.80C263.61 101.72 262.47 99.47 262.13 98.80C261.79 98.13 261.42 97.36 261.32 97.08C260.69 95.43 259.84 93.53 259.06 92.04C258.57 91.09 258.17 90.22 258.17 90.10C258.17 89.98 257.99 89.62 257.77 89.30C257.55 88.97 257.28 88.42 257.16 88.06C257.05 87.71 256.83 87.24 256.69 87.02C256.42 86.60 255.94 85.50 255.25 83.74C254.85 82.70 254.27 81.50 252.94 78.92C252.52 78.09 252.17 77.30 252.17 77.15C252.17 77.00 252.02 76.69 251.84 76.47C251.67 76.24 251.37 75.69 251.19 75.24C251.01 74.79 250.59 73.78 250.26 73.00C249.92 72.22 249.56 71.36 249.45 71.09C249.28 70.67 248.46 69.02 247.62 67.42C247.12 66.47 246.34 64.74 245.16 62.00C243.85 58.95 243.08 57.29 242.66 56.67C242.50 56.44 242.29 55.97 242.18 55.64C242.07 55.30 241.87 54.94 241.74 54.83C241.61 54.72 241.40 54.28 241.27 53.86C241.14 53.43 240.58 52.09 240.02 50.88C239.46 49.67 239.00 48.60 239.00 48.51C239.00 48.32 238.33 46.91 237.89 46.17C237.76 45.94 237.47 45.37 237.26 44.91C237.04 44.45 236.75 43.97 236.61 43.85C236.46 43.73 236.29 43.36 236.23 43.03C236.17 42.71 235.78 41.72 235.37 40.84C234.41 38.77 233.00 35.55 233.00 35.41C233.00 35.35 232.86 35.10 232.69 34.86C232.52 34.62 232.32 34.23 232.25 34.00C232.18 33.77 231.95 33.37 231.73 33.12C231.52 32.86 231.27 32.37 231.18 32.03C231.08 31.69 230.90 31.27 230.78 31.08C230.65 30.90 230.45 30.45 230.34 30.08C230.23 29.72 229.74 28.59 229.26 27.58C228.78 26.57 228.29 25.45 228.17 25.08C227.93 24.34 227.26 23.09 226.83 22.58C226.67 22.40 226.42 22.01 226.26 21.71C225.95 21.08 223.52 18.00 223.35 18.00C223.28 18.00 222.66 17.53 221.96 16.96C220.61 15.84 220.25 15.60 218.42 14.61C217.11 13.89 215.73 13.37 213.65 12.80L212.25 12.42L196.75 12.42C179.88 12.42 180.41 12.39 179.91 13.35C179.62 13.90 179.59 15.32 179.85 15.87C180.14 16.47 180.93 17.01 181.88 17.25C182.80 17.48 184.25 18.03 185.08 18.46C185.36 18.61 185.88 18.88 186.25 19.07C186.86 19.39 187.36 19.69 189.00 20.77C190.05 21.46 192.96 25.12 193.69 26.67C193.88 27.08 194.14 27.53 194.26 27.67C194.49 27.93 195.29 29.77 195.82 31.25C196.14 32.15 197.80 35.70 198.49 36.96C198.58 37.12 198.80 37.59 198.99 38.00C199.17 38.41 199.40 38.86 199.49 39.00C199.78 39.46 201.12 42.40 201.41 43.25C201.57 43.71 202.36 45.43 203.17 47.08C205.62 52.09 206.48 53.92 206.85 54.94C207.29 56.15 209.13 59.96 209.33 60.08C209.41 60.13 209.60 60.54 209.75 60.99C209.90 61.44 210.13 61.90 210.26 62.01C210.39 62.12 210.60 62.56 210.73 62.98C210.86 63.41 211.12 64.06 211.31 64.42C211.51 64.78 211.67 65.15 211.67 65.23C211.67 65.31 211.89 65.85 212.17 66.44C212.44 67.02 212.90 68.01 213.18 68.62C213.65 69.63 214.59 71.54 215.54 73.42C216.27 74.85 216.67 75.77 216.77 76.25C216.83 76.52 217.30 77.61 217.83 78.67C218.35 79.72 219.02 81.11 219.32 81.75C219.61 82.39 219.98 83.14 220.12 83.42C220.97 85.01 221.83 86.77 221.83 86.91C221.83 87.17 223.13 90.20 223.69 91.25C224.74 93.22 224.83 93.41 224.83 93.59C224.83 93.69 225.02 94.02 225.24 94.32C225.47 94.63 225.70 95.11 225.76 95.40C225.82 95.68 226.01 96.10 226.17 96.33C226.45 96.75 226.82 97.57 227.94 100.33C228.25 101.11 228.87 102.46 229.32 103.33C229.77 104.20 230.66 105.94 231.30 107.19C232.85 110.22 233.24 110.78 235.32 112.84C237.56 115.07 238.73 115.95 240.50 116.74C241.28 117.08 242.25 117.52 242.67 117.71C243.08 117.90 243.75 118.11 244.17 118.17C245.30 118.35 277.48 118.35 278.23 118.17ZM345.32 109.06C345.36 109.03 343.90 109.02 342.07 109.04L338.75 109.07L341.42 109.16C343.87 109.24 345.14 109.21 345.32 109.06ZM270.56 90.51C271.00 90.34 271.98 88.49 272.33 87.16C272.43 86.82 272.61 86.45 272.75 86.33C272.89 86.22 273.08 85.82 273.18 85.44C273.28 85.06 273.53 84.53 273.72 84.26C274.19 83.59 275.80 80.32 276.26 79.08C276.80 77.62 277.39 76.27 277.69 75.82C277.83 75.60 278.04 75.15 278.15 74.82C278.31 74.32 280.14 70.59 280.80 69.41C280.90 69.23 281.26 68.37 281.59 67.50C282.18 65.98 283.19 63.69 283.52 63.17C283.60 63.03 283.83 62.58 284.02 62.17C284.21 61.75 284.91 60.29 285.58 58.92C286.25 57.54 286.93 56.00 287.09 55.50C287.25 55.00 287.55 54.25 287.76 53.83C288.44 52.50 289.17 50.86 289.17 50.64C289.17 50.52 289.52 49.74 289.94 48.92C291.44 46.01 292.04 44.74 292.35 43.85C292.52 43.36 292.73 42.87 292.81 42.77C292.89 42.67 293.05 42.28 293.16 41.92C293.28 41.55 293.54 40.99 293.74 40.66C293.95 40.34 294.18 39.89 294.25 39.66C294.32 39.44 294.47 39.14 294.59 39.00C294.71 38.86 295.00 38.34 295.25 37.83C295.49 37.33 295.94 36.43 296.25 35.83C296.56 35.24 296.97 34.26 297.16 33.67C297.34 33.07 297.65 32.34 297.83 32.04C298.02 31.74 298.17 31.39 298.17 31.27C298.17 31.15 298.36 30.75 298.61 30.40C298.85 30.04 299.12 29.53 299.22 29.25C299.31 28.98 299.56 28.52 299.78 28.23C299.99 27.95 300.17 27.61 300.17 27.48C300.17 27.35 300.32 26.94 300.51 26.58C300.70 26.21 301.48 24.57 302.24 22.92C303.01 21.27 303.75 19.69 303.90 19.42C304.05 19.14 304.17 18.86 304.17 18.79C304.17 18.59 305.49 15.89 306.19 14.64C307.12 13.01 307.01 12.31 305.79 12.08C304.83 11.90 283.47 12.09 282.75 12.29C282.38 12.39 281.60 12.56 281.00 12.67C279.55 12.93 277.35 13.70 276.20 14.36C275.31 14.86 274.99 15.08 273.62 16.19C273.33 16.42 272.85 16.74 272.57 16.88C271.99 17.18 268.84 20.42 268.83 20.72C268.83 20.83 268.45 21.44 268.00 22.08C267.54 22.72 267.01 23.59 266.82 24.00C266.63 24.41 266.38 24.86 266.26 25.00C266.14 25.14 265.95 25.55 265.83 25.92C265.72 26.28 265.49 26.77 265.33 27.00C265.18 27.23 264.95 27.71 264.83 28.07C264.72 28.43 264.41 29.15 264.14 29.68C263.88 30.21 263.67 30.69 263.67 30.75C263.67 30.81 263.43 31.36 263.15 31.97C262.87 32.58 262.41 33.57 262.13 34.17C261.86 34.76 261.53 35.44 261.40 35.67C260.84 36.64 259.09 40.33 258.74 41.25C258.15 42.82 257.59 44.08 257.31 44.52C257.17 44.74 256.77 45.52 256.43 46.25C256.09 46.98 255.38 48.45 254.85 49.50C254.32 50.55 253.79 51.72 253.67 52.08C253.55 52.45 253.40 52.82 253.33 52.92C253.26 53.01 253.11 53.39 253.00 53.77C252.81 54.39 252.83 54.53 253.14 55.11C253.33 55.46 253.79 56.50 254.17 57.42C254.55 58.33 254.98 59.31 255.12 59.58C255.26 59.86 255.56 60.46 255.79 60.92C256.02 61.38 256.29 61.86 256.41 62.00C256.52 62.14 256.74 62.60 256.90 63.03C257.06 63.46 257.29 63.90 257.42 64.00C257.55 64.11 257.71 64.47 257.77 64.81C257.83 65.14 258.01 65.68 258.18 66.00C258.35 66.32 258.83 67.37 259.25 68.33C260.42 71.02 260.79 71.80 261.68 73.42C262.67 75.23 262.83 75.57 262.83 75.77C262.83 75.87 263.06 76.48 263.35 77.11C263.63 77.74 264.17 78.92 264.54 79.75C264.91 80.58 265.38 81.62 265.58 82.08C266.29 83.67 266.78 84.60 267.46 85.67C267.66 85.99 267.83 86.37 267.83 86.52C267.83 86.66 268.01 87.11 268.22 87.52C268.44 87.92 268.74 88.64 268.90 89.12C269.06 89.61 269.38 90.14 269.62 90.33C270.12 90.72 270.04 90.71 270.56 90.51ZM86.41 78.68C86.73 78.36 87.04 77.95 87.10 77.76C87.16 77.57 87.61 76.56 88.12 75.51C88.94 73.80 89.28 72.96 90.11 70.75C90.25 70.38 90.46 69.97 90.58 69.83C90.81 69.58 91.39 68.48 92.00 67.17C92.20 66.75 92.50 66.14 92.68 65.81C92.85 65.48 93.00 65.12 93.00 65.02C93.00 64.82 94.07 62.47 94.76 61.14C94.98 60.72 95.17 60.27 95.17 60.15C95.17 59.94 96.11 57.99 97.27 55.83C97.59 55.24 98.04 54.24 98.28 53.61L98.71 52.47L98.35 52.11L97.99 51.75L79.79 51.75C63.31 51.76 61.50 51.78 60.75 52.03C58.60 52.74 58.18 52.90 57.17 53.36C52.87 55.34 51.10 56.76 48.17 60.57C47.30 61.70 45.40 65.50 44.66 67.58C44.11 69.14 43.46 70.58 43.17 70.92C43.00 71.10 42.82 71.44 42.75 71.67C42.68 71.90 42.49 72.35 42.33 72.67C41.40 74.49 40.02 77.48 39.93 77.89C39.78 78.51 40.18 79.12 40.79 79.21C41.04 79.25 51.28 79.28 63.53 79.27L85.81 79.25L86.41 78.68ZM363.79 54.01L363.25 53.53L363.16 50.81L363.06 48.08L363.03 50.70C363.00 53.46 363.10 54.00 363.73 54.31C364.34 54.60 364.36 54.52 363.79 54.01ZM103.67 39.83C104.20 39.83 104.96 39.03 105.25 38.18C105.39 37.74 105.65 37.25 105.83 37.09C106.00 36.94 106.19 36.61 106.25 36.36C106.30 36.12 106.53 35.65 106.74 35.33C106.95 35.01 107.18 34.56 107.25 34.33C107.32 34.10 107.71 33.24 108.12 32.42C108.53 31.59 109.19 30.13 109.60 29.17C110.47 27.13 111.05 25.85 111.53 24.92C113.21 21.66 113.62 20.79 114.74 18.17C115.07 17.39 115.53 16.39 115.76 15.96C115.98 15.52 116.17 15.07 116.17 14.95C116.17 14.83 116.35 14.48 116.58 14.17C117.11 13.46 117.12 12.77 116.63 12.43C116.30 12.20 114.51 12.17 100.67 12.17C81.22 12.17 79.92 12.24 76.42 13.49C74.29 14.25 73.37 14.79 70.59 16.88C68.00 18.83 66.32 20.78 65.26 23.08C64.92 23.82 64.47 24.75 64.26 25.17C64.05 25.58 63.83 26.13 63.76 26.40C63.70 26.66 63.47 27.15 63.24 27.48C63.02 27.81 62.83 28.14 62.83 28.23C62.83 28.31 62.67 28.65 62.46 28.98C62.03 29.68 61.11 31.71 60.67 32.93C60.51 33.40 60.29 33.92 60.19 34.10C60.10 34.27 59.71 35.09 59.33 35.92C58.95 36.74 58.49 37.73 58.31 38.11C58.04 38.70 58.01 39.33 58.23 39.71C58.26 39.76 102.86 39.93 103.14 39.88C103.26 39.85 103.50 39.83 103.67 39.83ZM434.26 38.39C434.10 37.75 433.54 37.67 429.58 37.67C425.23 37.67 424.67 37.79 424.67 38.75C424.67 39.04 424.70 39.03 424.88 38.67C425.27 37.91 425.66 37.84 429.55 37.84C433.93 37.83 434.13 37.89 434.19 39.25C434.22 39.90 434.22 39.90 434.29 39.35C434.33 39.04 434.31 38.61 434.26 38.39ZM457.67 38.32C457.67 38.23 457.40 38.04 457.07 37.90C456.12 37.50 448.47 37.63 448.05 38.05C447.76 38.34 447.77 38.34 448.29 38.08C449.11 37.67 456.57 37.78 457.18 38.20C457.67 38.54 457.67 38.54 457.67 38.32ZM409.31 26.56C409.24 24.14 409.06 23.66 408.18 23.67L407.75 23.68L408.20 23.93C408.95 24.33 409.07 24.74 409.16 27.42C409.20 28.79 409.27 29.65 409.30 29.33C409.33 29.01 409.34 27.76 409.31 26.56ZM436.37 28.88C436.80 28.38 437.11 27.63 437.31 26.57C437.54 25.37 437.46 25.07 436.82 24.74C436.40 24.52 436.35 24.52 436.44 24.75C436.49 24.89 436.59 25.00 436.66 25.00C436.95 25.00 437.20 26.00 437.08 26.70C436.81 28.37 436.36 28.82 434.75 29.01L433.75 29.12L434.93 29.14C435.87 29.16 436.17 29.11 436.37 28.88ZM385.28 25.04C385.39 24.24 384.94 23.67 384.21 23.67L383.75 23.67L384.30 24.00C384.96 24.41 385.11 24.74 384.88 25.32C384.41 26.49 384.41 26.45 384.82 26.07C385.03 25.87 385.23 25.43 385.28 25.04Z"/><path fill="#BE0733" fill-rule="evenodd" d="M219.83 118.11C221.08 117.78 221.30 116.62 220.39 115.06C219.94 114.29 219.35 113.98 217.76 113.68C216.57 113.46 214.71 112.74 214.25 112.33C214.07 112.16 213.57 111.78 213.14 111.47C210.05 109.26 208.31 107.26 206.62 103.98C206.22 103.19 205.74 102.33 205.55 102.06C205.18 101.55 204.47 99.84 204.17 98.75C204.07 98.38 203.84 97.82 203.67 97.50C203.49 97.18 203.23 96.65 203.08 96.33C202.93 96.01 202.01 94.14 201.04 92.17C199.42 88.87 198.17 86.00 198.17 85.58C198.17 85.49 197.83 84.82 197.43 84.11C197.02 83.39 196.56 82.47 196.40 82.06C196.24 81.65 195.98 81.14 195.81 80.92C195.49 80.52 193.85 76.89 192.90 74.50C192.21 72.76 191.44 71.21 190.81 70.28C190.55 69.90 190.29 69.32 190.23 69.00C190.17 68.68 189.95 68.19 189.74 67.92C189.53 67.64 189.06 66.63 188.70 65.67C188.33 64.70 187.70 63.24 187.28 62.42C186.87 61.59 186.44 60.62 186.33 60.25C186.21 59.88 185.86 59.22 185.56 58.77C185.25 58.33 185.00 57.89 185.00 57.80C185.00 57.71 184.86 57.44 184.70 57.19C184.53 56.95 184.24 56.34 184.05 55.83C183.20 53.60 181.84 50.47 181.51 50.02C181.32 49.74 181.07 49.27 180.97 48.97C180.87 48.66 180.65 48.23 180.50 48.00C180.34 47.77 180.17 47.39 180.11 47.15C180.05 46.92 179.71 46.21 179.34 45.57C178.97 44.93 178.43 43.74 178.15 42.92C177.70 41.62 176.78 39.66 175.10 36.42C174.08 34.44 172.83 31.64 172.34 30.25C172.05 29.43 171.64 28.49 171.42 28.17C171.20 27.85 170.78 27.03 170.49 26.35C170.20 25.67 169.83 24.92 169.67 24.68C169.21 24.01 168.70 23.15 168.29 22.33C167.20 20.17 165.42 18.13 163.50 16.83C163.18 16.61 162.55 16.11 162.11 15.72C161.66 15.32 161.21 15.00 161.09 15.00C160.98 15.00 160.52 14.74 160.07 14.42C159.62 14.10 159.14 13.83 159.00 13.83C158.86 13.83 158.48 13.69 158.16 13.52C157.84 13.35 157.32 13.15 157.00 13.09C156.68 13.02 156.15 12.83 155.83 12.67C154.49 11.99 153.21 11.94 137.96 11.88C121.33 11.82 122.48 11.73 121.74 13.19C120.89 14.86 121.55 16.44 123.30 16.92C123.82 17.07 124.68 17.41 125.20 17.68C125.72 17.95 126.26 18.17 126.39 18.17C126.67 18.17 128.55 19.28 129.66 20.11C130.08 20.42 130.65 20.78 130.93 20.91C131.75 21.29 135.35 26.44 135.83 27.92C135.95 28.28 136.22 28.81 136.42 29.08C136.83 29.64 137.83 31.68 137.83 31.95C137.83 32.34 140.22 37.39 142.49 41.83C142.84 42.52 143.41 43.87 143.75 44.83C144.09 45.80 144.48 46.70 144.60 46.85C144.73 46.99 145.10 47.72 145.42 48.47C145.74 49.21 146.34 50.38 146.74 51.07C147.15 51.75 147.59 52.67 147.72 53.11C147.86 53.55 148.28 54.57 148.65 55.37C149.02 56.17 149.48 57.28 149.67 57.83C149.85 58.38 150.29 59.30 150.64 59.87C150.99 60.45 151.42 61.28 151.59 61.73C151.76 62.18 152.07 62.76 152.29 63.02C152.50 63.27 152.97 64.29 153.32 65.28C153.68 66.27 154.39 67.92 154.90 68.95C155.41 69.97 155.83 70.93 155.83 71.09C155.83 71.34 156.62 72.77 157.34 73.84C157.49 74.07 157.67 74.44 157.73 74.67C157.80 74.90 158.06 75.53 158.33 76.08C158.59 76.63 159.09 77.81 159.43 78.71C159.77 79.60 160.23 80.59 160.44 80.90C160.65 81.21 160.93 81.76 161.06 82.11C161.68 83.79 162.05 84.58 162.41 85.06C162.95 85.79 163.60 87.12 163.83 88.00C163.94 88.41 164.37 89.46 164.78 90.33C165.20 91.20 165.90 92.70 166.36 93.67C166.81 94.63 167.25 95.54 167.34 95.70C168.55 97.93 168.97 98.84 169.44 100.22C169.94 101.66 170.27 102.42 170.82 103.33C170.90 103.47 171.36 104.39 171.83 105.37C172.30 106.35 172.88 107.44 173.12 107.78C173.35 108.13 173.65 108.72 173.78 109.09C173.90 109.46 174.29 110.12 174.63 110.54C174.97 110.97 175.50 111.65 175.80 112.06C176.69 113.26 180.06 116.03 181.25 116.53C184.06 117.72 185.04 118.06 186.00 118.16C187.96 118.38 218.99 118.33 219.83 118.11ZM413.26 116.99C417.03 116.57 418.78 115.77 421.09 113.43C422.01 112.49 422.37 111.98 422.76 111.03C423.03 110.37 423.30 109.83 423.36 109.83C423.50 109.83 423.63 110.40 423.77 111.59C423.99 113.62 425.93 115.84 428.03 116.48C430.78 117.31 436.15 117.32 438.67 116.50C439.17 116.34 439.82 116.15 440.11 116.09C440.64 115.98 442.28 114.90 443.02 114.17C443.59 113.61 444.80 111.97 445.49 110.83C447.01 108.33 446.97 104.79 445.39 102.64C444.52 101.47 444.51 101.38 445.21 101.09C445.99 100.76 448.04 98.70 448.36 97.92C449.38 95.43 449.65 94.05 449.36 92.70C448.34 87.98 444.87 86.41 437.11 87.17C433.50 87.52 431.72 88.53 429.17 91.68C428.20 92.87 427.94 93.36 427.64 94.58C427.06 96.89 427.45 99.34 428.58 100.50C429.32 101.25 429.31 101.37 428.55 101.73C428.21 101.90 427.82 102.18 427.69 102.36C427.57 102.55 427.25 102.82 427.00 102.98C426.31 103.39 425.40 104.56 425.06 105.46C424.79 106.18 424.48 106.67 424.28 106.67C424.24 106.67 424.17 106.34 424.11 105.94C424.01 105.19 423.02 102.92 422.46 102.16C422.08 101.63 422.20 101.28 422.90 100.84C423.19 100.66 424.01 99.88 424.72 99.10C426.45 97.19 426.89 96.05 426.79 93.58C426.74 92.31 426.64 91.71 426.35 91.05C425.87 89.98 424.17 88.30 423.06 87.82C420.28 86.61 413.31 86.78 410.61 88.12C409.92 88.46 407.83 90.09 407.53 90.52C407.39 90.72 407.00 91.14 406.66 91.45C404.69 93.23 404.21 98.50 405.84 100.53C406.44 101.28 406.45 101.43 405.93 101.70C405.14 102.12 403.32 103.87 402.75 104.77C401.36 106.94 401.12 107.70 401.11 110.08C401.10 112.23 401.11 112.26 401.65 113.28C402.68 115.21 404.54 116.48 406.83 116.82C407.52 116.92 408.27 117.03 408.50 117.06C409.40 117.19 411.76 117.16 413.26 116.99ZM457.04 116.91C457.98 116.77 459.24 116.50 459.83 116.30C461.08 115.89 463.70 114.16 464.21 113.42C464.40 113.14 464.80 112.65 465.09 112.33C466.00 111.36 467.97 107.91 468.41 106.53C468.79 105.35 468.92 104.88 469.57 102.46C470.30 99.70 470.49 94.53 469.93 92.50C469.33 90.27 467.59 88.24 465.75 87.60C462.85 86.61 457.61 87.08 455.94 88.48C455.65 88.73 455.08 89.14 454.67 89.41C453.08 90.43 451.97 91.81 450.76 94.28C449.79 96.27 449.73 96.61 449.80 100.43L449.83 102.11L450.62 103.35C452.36 106.06 453.81 106.63 458.56 106.44C460.04 106.39 461.51 106.27 461.83 106.20C463.04 105.90 463.13 106.35 462.18 107.97C460.80 110.32 459.21 111.62 457.36 111.90C455.87 112.13 453.19 112.12 450.71 111.87C448.25 111.63 447.94 111.71 447.49 112.74C447.04 113.76 446.80 115.12 447.00 115.50C447.69 116.80 452.90 117.53 457.04 116.91ZM321.11 116.27C322.78 115.72 323.99 114.84 326.22 112.58C327.71 111.08 327.95 110.74 328.74 109.08C330.01 106.41 330.17 106.06 330.17 105.79C330.17 105.66 330.39 104.90 330.67 104.11C330.94 103.32 331.17 102.49 331.17 102.28C331.17 102.07 331.37 101.33 331.62 100.65C332.04 99.47 332.07 99.27 332.07 96.17C332.08 92.96 332.07 92.90 331.62 91.95C331.37 91.42 331.17 90.91 331.17 90.82C331.17 90.51 329.83 88.35 329.37 87.91C328.76 87.33 328.34 87.12 326.49 86.47L324.92 85.92L319.67 85.92C313.36 85.92 313.60 85.86 312.85 87.57C312.15 89.16 311.83 90.24 311.83 91.01C311.83 91.35 311.72 91.95 311.58 92.35C311.44 92.75 311.25 93.60 311.16 94.25C311.06 94.89 310.88 95.79 310.75 96.25C310.25 97.94 309.85 99.95 309.74 101.25C309.68 101.98 309.49 102.85 309.34 103.17C309.18 103.49 309.00 104.13 308.94 104.59C308.88 105.05 308.61 106.01 308.33 106.73C308.06 107.44 307.83 108.21 307.83 108.44C307.83 108.67 307.68 109.45 307.50 110.17C307.32 110.89 307.10 111.92 307.01 112.45C306.93 112.98 306.68 113.88 306.47 114.45L306.09 115.49L306.44 115.85C306.64 116.05 307.20 116.35 307.69 116.52C308.51 116.81 309.03 116.83 314.17 116.78C319.73 116.73 319.75 116.73 321.11 116.27ZM332.31 116.43C333.01 116.07 333.77 114.90 334.36 113.28C334.91 111.78 335.57 110.56 336.32 109.67L336.81 109.08L341.04 109.03C344.69 108.99 345.31 109.02 345.49 109.24C345.64 109.41 345.73 110.39 345.78 112.37C345.87 115.75 345.98 116.21 346.72 116.52C347.47 116.84 349.36 116.80 349.90 116.44C350.80 115.85 350.88 115.45 350.68 112.11C350.59 110.45 350.46 105.60 350.41 101.33C350.28 92.09 350.11 87.42 349.86 86.79C349.57 86.08 349.01 85.95 346.17 85.93C342.78 85.91 342.47 86.07 341.67 88.20C341.48 88.69 341.09 89.48 340.79 89.97C339.87 91.48 337.18 96.57 336.94 97.26C336.88 97.44 336.64 97.88 336.42 98.25C336.19 98.62 335.88 99.33 335.74 99.83C335.59 100.33 335.33 100.93 335.17 101.16C334.64 101.91 334.00 103.05 333.39 104.33C333.06 105.02 332.69 105.70 332.57 105.84C332.44 105.99 332.00 106.91 331.59 107.90C331.17 108.89 330.69 109.90 330.52 110.14C330.35 110.38 329.95 111.15 329.63 111.83C329.31 112.52 328.77 113.50 328.44 114.00C327.71 115.09 327.69 115.71 328.36 116.22C329.23 116.86 331.27 116.97 332.31 116.43ZM367.56 116.68C368.78 116.39 369.83 114.84 369.83 113.30C369.83 111.94 369.79 111.93 363.96 111.83C358.78 111.75 358.50 111.70 358.75 111.03C358.80 110.90 358.88 110.49 358.94 110.11C359.00 109.73 359.23 108.86 359.46 108.17C359.81 107.11 360.67 102.62 361.16 99.32C361.24 98.80 361.47 98.06 361.67 97.66C361.87 97.26 362.11 96.39 362.19 95.73C362.27 95.07 362.45 94.26 362.59 93.94C362.72 93.61 362.91 92.83 362.99 92.21C363.08 91.58 363.36 90.62 363.60 90.07C364.19 88.77 364.22 86.76 363.67 86.30C362.65 85.47 359.17 85.91 359.17 86.87C359.17 86.97 358.97 87.46 358.73 87.97C358.33 88.81 358.02 90.19 357.42 93.75C356.82 97.30 356.66 98.05 356.28 99.03C356.05 99.61 355.83 100.58 355.77 101.20C355.72 101.81 355.56 102.60 355.41 102.95C355.26 103.30 355.07 104.05 354.99 104.63C354.90 105.21 354.73 105.84 354.60 106.05C354.33 106.48 353.64 109.46 353.14 112.33C353.06 112.84 352.83 113.69 352.63 114.22C352.13 115.61 352.28 115.95 353.67 116.44C354.72 116.81 354.92 116.82 360.83 116.82C364.18 116.82 367.21 116.76 367.56 116.68ZM392.22 116.59C393.44 116.16 394.17 115.01 394.17 113.52C394.17 113.06 394.31 112.32 394.48 111.88C394.65 111.44 394.85 110.75 394.91 110.33C394.98 109.92 395.25 108.91 395.51 108.08C395.77 107.26 396.03 106.25 396.09 105.83C396.14 105.42 396.29 104.60 396.42 104.00C396.54 103.40 396.88 101.72 397.17 100.26C397.46 98.80 397.77 97.42 397.87 97.18C397.96 96.94 398.10 96.20 398.18 95.52C398.26 94.84 398.48 93.82 398.67 93.25C398.86 92.67 399.08 91.84 399.16 91.40C399.23 90.95 399.45 90.18 399.63 89.68C400.04 88.57 399.93 88.19 399.10 87.77C397.66 87.06 395.50 87.28 394.05 88.30C393.70 88.55 393.15 88.89 392.83 89.06C391.42 89.79 390.77 90.17 390.52 90.40C390.37 90.53 389.65 90.96 388.92 91.35C388.18 91.74 387.28 92.22 386.92 92.42C386.51 92.64 386.10 93.04 385.86 93.47L385.47 94.17L385.78 95.46C386.26 97.51 386.69 97.69 388.71 96.66C389.24 96.39 389.76 96.17 389.88 96.17C389.99 96.17 390.31 96.04 390.58 95.90C390.86 95.75 391.56 95.41 392.15 95.15L393.21 94.66L393.10 95.21C393.03 95.51 392.92 96.28 392.85 96.92C392.77 97.59 392.52 98.49 392.27 99.02C392.01 99.59 391.83 100.24 391.83 100.68C391.83 101.09 391.65 102.02 391.42 102.75C391.19 103.48 391.00 104.26 391.00 104.47C391.00 104.68 390.74 105.64 390.42 106.59C390.10 107.55 389.83 108.56 389.83 108.84C389.83 109.11 389.68 109.88 389.50 110.54C389.32 111.20 389.17 111.96 389.17 112.22C389.17 112.49 389.00 113.33 388.80 114.09C388.44 115.47 388.44 115.49 388.76 115.85C389.12 116.24 389.62 116.48 390.50 116.67C391.35 116.85 391.51 116.84 392.22 116.59ZM408.90 112.18C407.06 111.53 406.89 111.42 406.66 110.73C406.13 109.12 406.86 107.04 408.35 105.88C410.17 104.46 410.75 104.28 413.56 104.20L416.04 104.14L417.12 104.69C418.38 105.32 418.64 105.66 418.77 106.77C418.90 107.84 418.62 108.49 417.44 109.78C416.33 110.99 415.12 111.83 414.49 111.83C414.24 111.83 413.71 111.98 413.31 112.15C412.02 112.72 410.46 112.73 408.90 112.18ZM431.76 112.25C431.22 112.02 430.61 111.83 430.40 111.83C430.19 111.83 429.81 111.65 429.55 111.43C429.10 111.04 429.08 110.98 429.08 109.33L429.08 107.64L430.25 106.52C430.97 105.84 431.87 105.19 432.58 104.83C433.73 104.27 433.79 104.25 436.18 104.20C438.53 104.15 438.64 104.16 439.56 104.59C440.82 105.19 441.25 105.80 441.24 107.00C441.23 109.05 439.23 111.38 437.10 111.83C436.72 111.91 436.10 112.09 435.71 112.24C434.39 112.72 432.88 112.73 431.76 112.25ZM312.93 111.62C312.62 111.39 312.62 111.35 312.98 109.73C313.19 108.83 313.46 107.52 313.59 106.83C313.73 106.15 313.91 105.37 314.00 105.10C314.09 104.83 314.17 104.22 314.17 103.73C314.17 103.24 314.31 102.48 314.49 102.03C314.67 101.57 314.93 100.61 315.07 99.87C315.20 99.14 315.51 98.11 315.74 97.58C315.99 97.03 316.17 96.32 316.17 95.89C316.17 95.49 316.31 94.72 316.49 94.18C316.68 93.65 316.87 92.88 316.93 92.48C317.08 91.52 317.44 90.84 317.80 90.82C321.41 90.69 324.69 90.89 325.30 91.28C326.39 91.97 326.86 94.88 326.43 98.35C326.27 99.65 326.08 100.87 326.01 101.07C325.93 101.26 325.79 101.96 325.68 102.62C325.26 105.35 323.19 108.82 320.74 110.92L319.77 111.75L316.51 111.80C313.91 111.84 313.19 111.80 312.93 111.62ZM344.79 104.07C344.74 104.02 343.70 103.97 342.48 103.96C339.83 103.94 339.67 103.91 339.67 103.42C339.67 102.78 340.98 99.96 341.77 98.89C341.99 98.59 342.17 98.26 342.17 98.15C342.17 97.91 344.47 93.71 344.67 93.58C344.95 93.41 345.06 94.25 345.34 98.75C345.59 102.79 345.60 103.47 345.39 103.79C345.16 104.16 344.97 104.25 344.79 104.07ZM456.92 101.69C455.82 101.57 454.68 100.14 454.67 98.89C454.67 98.25 455.12 96.24 455.37 95.76C455.97 94.62 457.87 92.91 459.12 92.39C459.97 92.03 462.76 92.03 463.44 92.39C465.13 93.26 465.80 95.86 465.10 98.88C464.75 100.42 464.46 100.75 463.28 100.91C462.81 100.97 462.08 101.17 461.67 101.36C460.94 101.69 458.44 101.86 456.92 101.69ZM412.58 99.01C411.51 98.83 410.56 98.25 410.35 97.65C410.09 96.90 410.12 95.60 410.42 94.89C410.78 94.02 412.37 92.55 413.21 92.31C414.28 92.00 419.44 92.02 420.08 92.34C421.72 93.14 421.36 96.32 419.49 97.57C417.82 98.68 417.01 98.95 415.08 99.04C414.07 99.08 412.95 99.07 412.58 99.01ZM435.15 99.02C434.26 98.89 433.23 98.18 432.97 97.53C432.88 97.28 432.84 96.57 432.88 95.95C432.95 94.93 433.02 94.75 433.61 94.05C434.96 92.45 435.27 92.30 437.41 92.12C438.65 92.02 439.96 92.02 441.11 92.12C442.81 92.28 442.92 92.31 443.36 92.81C444.53 94.12 443.61 96.84 441.67 97.82C441.35 97.99 440.75 98.31 440.33 98.55C439.69 98.92 439.33 98.99 437.75 99.06C436.74 99.11 435.57 99.09 435.15 99.02ZM426.72 54.61C427.07 54.46 427.86 54.29 428.47 54.23C430.33 54.05 430.52 53.92 431.23 52.26C431.58 51.46 431.93 50.38 432.02 49.86C432.29 48.34 433.53 42.75 433.94 41.22C434.25 40.04 434.24 38.59 433.91 38.26C433.49 37.84 433.11 37.81 429.21 37.87C424.93 37.92 425.12 37.85 424.52 39.66C423.97 41.32 424.03 41.74 424.84 42.07C425.21 42.21 425.90 42.34 426.38 42.35C427.62 42.37 428.09 42.54 428.04 42.93C427.90 44.07 427.68 45.28 427.36 46.58C427.16 47.41 426.97 48.27 426.92 48.50C426.72 49.63 425.73 49.93 422.33 49.90C419.29 49.88 418.60 49.55 418.10 47.84C417.80 46.82 417.74 43.37 418.00 42.24C418.08 41.86 418.23 40.80 418.31 39.88C418.40 38.94 418.58 38.03 418.72 37.81C418.86 37.59 419.02 37.16 419.09 36.85C419.15 36.54 419.42 35.92 419.69 35.47C419.95 35.02 420.17 34.54 420.17 34.40C420.17 33.54 422.17 30.90 423.71 29.75C425.77 28.20 428.79 27.86 432.75 28.74C435.68 29.38 436.76 28.86 437.08 26.64C437.21 25.78 437.05 25.34 436.33 24.64C435.86 24.18 435.63 24.12 432.49 23.60C430.68 23.30 426.40 23.24 425.50 23.51C425.18 23.60 424.56 23.75 424.12 23.84C423.68 23.92 422.99 24.22 422.59 24.50C422.19 24.77 421.81 25.00 421.75 25.00C421.29 25.00 418.15 27.90 416.94 29.43C416.23 30.34 415.32 32.06 415.01 33.08C414.90 33.45 414.75 33.90 414.67 34.08C413.98 35.66 413.83 36.12 413.83 36.63C413.83 36.96 413.65 37.76 413.43 38.40C412.74 40.41 412.31 45.68 412.66 47.74C412.97 49.58 413.80 51.58 414.57 52.35C414.94 52.71 415.28 53.00 415.34 53.00C415.40 53.00 415.78 53.26 416.18 53.58C416.59 53.90 417.05 54.16 417.21 54.17C417.38 54.17 417.79 54.29 418.13 54.43C419.20 54.89 420.16 54.98 423.17 54.93C425.40 54.89 426.23 54.82 426.72 54.61ZM449.90 54.59C450.25 54.44 451.08 54.27 451.73 54.22C453.15 54.10 453.74 53.84 454.09 53.15C454.36 52.63 455.16 49.05 455.17 48.36C455.17 48.15 455.39 47.41 455.67 46.72C455.94 46.04 456.17 45.18 456.17 44.83C456.17 44.47 456.35 43.60 456.58 42.88C456.81 42.17 457.00 41.43 457.00 41.25C457.00 41.07 457.16 40.41 457.36 39.79C457.79 38.48 457.69 38.25 456.57 37.99C455.53 37.75 448.83 37.80 448.34 38.05C447.41 38.52 447.01 40.94 447.73 41.77C448.08 42.18 448.26 42.24 449.52 42.32C451.62 42.47 451.54 42.28 450.90 45.54C450.46 47.77 449.77 49.53 449.27 49.72C449.13 49.77 448.09 49.87 446.95 49.93C444.06 50.09 442.87 49.86 441.91 48.94C441.02 48.08 440.91 47.42 441.05 43.68C441.13 41.33 441.19 40.95 441.65 39.67C441.94 38.89 442.17 38.10 442.17 37.92C442.17 37.18 443.74 33.34 444.59 31.99C445.25 30.94 447.33 29.29 448.61 28.78C450.18 28.17 452.60 28.06 454.68 28.50C459.02 29.43 460.17 29.03 460.17 26.59C460.17 24.66 459.55 24.13 456.93 23.82C456.19 23.73 455.28 23.59 454.92 23.50C453.82 23.24 449.18 23.29 448.23 23.58C447.78 23.72 447.27 23.83 447.08 23.83C446.90 23.83 446.50 24.00 446.19 24.21C445.87 24.41 445.30 24.77 444.91 25.00C442.53 26.40 440.82 28.20 439.43 30.78C438.89 31.77 438.36 32.70 438.24 32.83C438.12 32.97 437.72 34.00 437.35 35.12C436.98 36.25 436.60 37.31 436.50 37.50C436.01 38.42 435.66 41.56 435.66 45.03C435.67 48.37 435.82 49.36 436.53 50.67C437.01 51.54 438.42 53.17 438.70 53.17C438.78 53.17 439.15 53.39 439.53 53.67C439.91 53.94 440.34 54.17 440.50 54.17C440.65 54.17 441.30 54.36 441.93 54.59C443.04 55.00 443.19 55.01 446.17 54.94C448.56 54.88 449.39 54.81 449.90 54.59ZM480.96 54.52C481.34 54.32 481.84 54.17 482.06 54.17C482.64 54.17 485.42 52.53 486.14 51.77C486.48 51.41 487.18 50.68 487.71 50.15C488.24 49.62 488.67 49.10 488.67 49.01C488.67 48.91 488.92 48.55 489.24 48.20C489.85 47.53 490.60 45.80 491.24 43.60C491.46 42.86 491.77 41.95 491.94 41.58C492.21 40.98 492.24 40.30 492.24 34.74L492.25 28.56L491.82 27.90C491.58 27.54 491.27 27.06 491.13 26.83C490.28 25.47 488.35 24.14 486.53 23.67C483.64 22.94 479.23 23.39 477.83 24.56C477.54 24.80 477.24 25.00 477.15 25.00C476.36 25.00 472.66 28.53 472.01 29.92C471.79 30.38 471.48 30.94 471.33 31.17C471.17 31.40 470.99 31.77 470.92 32.00C470.85 32.23 470.57 32.69 470.31 33.02C470.05 33.36 469.83 33.74 469.83 33.87C469.83 34.00 469.65 34.66 469.42 35.33C469.19 36.01 469.00 36.72 469.00 36.93C469.00 37.13 468.82 37.70 468.59 38.19C468.00 39.50 467.82 40.96 467.83 44.67C467.83 48.34 467.93 49.06 468.70 50.56C469.24 51.63 470.41 53.00 470.78 53.00C470.90 53.00 471.29 53.26 471.64 53.58C472.00 53.90 472.40 54.17 472.54 54.17C472.68 54.17 473.12 54.29 473.52 54.44C474.76 54.90 475.50 54.98 477.93 54.93C479.92 54.88 480.38 54.82 480.96 54.52ZM319.47 54.21C320.11 53.88 320.70 52.45 321.00 50.57C321.09 50.01 321.34 49.15 321.57 48.66C321.80 48.17 322.03 47.35 322.09 46.84C322.15 46.33 322.33 45.35 322.50 44.67C322.67 43.98 322.85 43.08 322.91 42.67C322.97 42.25 323.19 41.32 323.41 40.58C324.02 38.46 324.33 37.07 324.33 36.46C324.33 36.15 324.48 35.30 324.66 34.57C324.84 33.85 325.06 32.78 325.15 32.20C325.24 31.62 325.51 30.73 325.74 30.22C326.01 29.63 326.17 29.00 326.17 28.48C326.17 28.04 326.27 27.39 326.40 27.05C327.28 24.71 326.65 23.67 324.34 23.67C322.18 23.67 321.76 24.10 321.26 26.75C320.79 29.25 320.21 31.92 320.02 32.39C319.92 32.64 319.83 33.13 319.83 33.47C319.84 33.81 319.65 34.76 319.42 35.58C319.20 36.41 318.91 37.50 318.78 38.00C318.65 38.50 318.38 39.35 318.19 39.87C317.99 40.40 317.83 41.07 317.84 41.37C317.84 41.98 317.15 45.03 316.65 46.58C316.48 47.13 316.15 48.55 315.92 49.72C315.12 53.81 315.37 54.50 317.65 54.50C318.53 54.50 319.09 54.41 319.47 54.21ZM328.21 54.27C328.51 54.15 328.87 53.90 329.02 53.73C329.39 53.31 330.01 50.90 330.18 49.24C330.25 48.50 330.47 47.50 330.66 47.01C330.85 46.53 331.07 45.71 331.15 45.19C331.23 44.67 331.49 43.80 331.73 43.25C331.97 42.70 332.16 41.98 332.16 41.66C332.16 41.33 332.28 40.67 332.43 40.19C332.57 39.70 332.79 38.72 332.92 38.00C333.04 37.28 333.26 36.47 333.40 36.20C333.54 35.94 333.70 35.31 333.76 34.82C333.81 34.32 333.94 33.66 334.04 33.35L334.21 32.78L334.51 33.18C334.67 33.40 334.86 34.02 334.92 34.57C334.99 35.12 335.19 35.98 335.38 36.49C335.58 37.04 335.76 38.09 335.83 39.08C335.89 40.00 336.03 41.09 336.13 41.50C336.40 42.56 336.81 44.75 337.16 47.00C337.33 48.05 337.54 49.22 337.65 49.58C337.75 49.95 337.83 50.56 337.83 50.94C337.83 51.32 337.98 52.12 338.17 52.72C338.65 54.28 339.14 54.50 342.18 54.50C344.75 54.50 344.88 54.45 345.59 53.21C345.91 52.63 346.08 52.04 346.18 51.04C346.26 50.29 346.45 49.39 346.59 49.04C346.74 48.70 346.96 47.87 347.09 47.21C347.21 46.55 347.48 45.65 347.67 45.21C347.86 44.77 348.06 44.04 348.10 43.58C348.15 43.12 348.33 42.19 348.51 41.50C348.68 40.81 348.94 39.73 349.07 39.08C349.20 38.44 349.50 37.20 349.73 36.33C349.96 35.46 350.23 34.08 350.33 33.25C350.44 32.43 350.62 31.38 350.75 30.92C350.87 30.46 351.02 29.69 351.08 29.20C351.15 28.72 351.42 27.75 351.70 27.04C352.27 25.56 352.24 24.57 351.61 23.98C351.29 23.68 351.08 23.65 349.69 23.70C348.20 23.75 348.12 23.77 347.68 24.27C347.22 24.77 346.50 26.95 346.50 27.84C346.49 28.07 346.34 28.58 346.16 28.98C345.98 29.38 345.83 30.06 345.83 30.50C345.83 30.94 345.67 31.81 345.48 32.44C345.28 33.07 345.03 34.03 344.91 34.58C344.80 35.13 344.51 36.13 344.27 36.79C344.03 37.45 343.83 38.25 343.83 38.56C343.83 38.87 343.69 39.58 343.51 40.14C343.33 40.70 343.10 41.62 343.00 42.18C342.81 43.24 342.37 44.33 342.14 44.33C341.81 44.33 341.27 42.67 341.10 41.14C341.05 40.71 340.87 39.93 340.69 39.39C340.51 38.86 340.32 37.70 340.26 36.83C340.21 35.96 340.06 34.80 339.93 34.25C339.80 33.70 339.65 32.84 339.58 32.33C339.52 31.83 339.40 31.30 339.32 31.15C339.24 31.00 339.03 29.88 338.84 28.65C338.34 25.36 337.96 24.20 337.24 23.90C336.43 23.56 332.50 23.57 331.83 23.92C331.30 24.19 330.83 24.94 330.83 25.51C330.83 25.70 330.61 26.42 330.33 27.11C330.06 27.80 329.83 28.60 329.83 28.89C329.83 29.19 329.72 29.84 329.58 30.34C329.44 30.84 329.18 31.89 329.01 32.67C328.83 33.45 328.49 34.60 328.26 35.22C328.02 35.83 327.83 36.62 327.83 36.96C327.83 37.30 327.72 37.95 327.58 38.39C327.45 38.84 327.23 39.81 327.10 40.56C326.97 41.31 326.78 42.13 326.68 42.40C326.34 43.28 325.67 46.68 325.67 47.52C325.67 47.98 325.52 48.71 325.35 49.14C325.17 49.57 324.98 50.25 324.92 50.67C324.87 51.08 324.66 51.92 324.46 52.53C324.17 53.44 324.15 53.69 324.32 53.90C324.76 54.44 327.26 54.68 328.21 54.27ZM370.78 54.07C371.07 53.86 371.67 52.92 372.33 51.62C372.93 50.46 373.57 49.30 373.76 49.05C373.95 48.79 374.24 48.21 374.41 47.75C374.58 47.29 375.04 46.32 375.43 45.58C375.82 44.85 376.25 43.81 376.39 43.27C376.53 42.73 376.97 41.72 377.37 41.02C377.77 40.32 378.35 39.23 378.67 38.58C378.98 37.94 379.40 37.19 379.60 36.92C379.80 36.64 380.28 35.63 380.66 34.67C381.04 33.70 381.54 32.60 381.76 32.22C381.98 31.84 382.17 31.34 382.17 31.12C382.17 30.90 382.39 30.39 382.66 29.98C382.94 29.58 383.16 29.17 383.16 29.07C383.17 28.97 383.38 28.59 383.64 28.23C384.16 27.51 384.85 25.69 384.89 24.93C384.93 24.10 384.10 23.67 382.46 23.67C380.52 23.67 380.19 23.87 379.42 25.55C379.08 26.30 378.58 27.39 378.32 27.97C378.05 28.54 377.83 29.11 377.83 29.22C377.83 29.33 377.65 29.72 377.42 30.08C377.20 30.45 377.01 30.87 377.01 31.03C377.00 31.18 376.74 31.62 376.42 32.00C376.10 32.38 375.83 32.80 375.83 32.93C375.83 33.14 374.50 35.81 374.18 36.25C374.11 36.34 373.85 37.02 373.59 37.75C373.18 38.90 372.41 40.54 372.01 41.08C371.95 41.18 371.81 41.55 371.70 41.92C371.60 42.28 371.13 43.18 370.67 43.91C370.21 44.64 369.71 45.57 369.56 45.99C368.98 47.58 368.84 47.83 368.60 47.83C368.22 47.83 368.19 47.20 368.08 36.52C368.03 30.98 367.91 26.25 367.82 25.77C367.73 25.30 367.62 24.76 367.58 24.56C367.41 23.78 364.79 23.36 363.60 23.92C362.34 24.52 362.35 24.46 362.75 37.25C362.89 41.65 363.06 47.11 363.13 49.39L363.25 53.53L363.81 54.03L364.37 54.53L367.34 54.47C370.02 54.42 370.36 54.38 370.78 54.07ZM384.86 54.10C385.39 53.85 385.53 53.65 385.82 52.79C386.01 52.23 386.17 51.57 386.17 51.32C386.17 51.07 386.27 50.32 386.40 49.64C386.53 48.97 386.76 47.67 386.91 46.75C387.06 45.83 387.40 44.40 387.67 43.57C387.94 42.74 388.17 41.84 388.17 41.56C388.17 41.29 388.28 40.66 388.42 40.16C388.56 39.66 388.78 38.73 388.92 38.08C389.06 37.44 389.36 36.49 389.58 35.96C389.81 35.43 390.07 34.40 390.16 33.66C390.25 32.92 390.37 32.24 390.42 32.16C390.47 32.07 390.66 31.26 390.84 30.35C391.02 29.44 391.27 28.40 391.40 28.05C391.53 27.70 391.73 26.84 391.84 26.13C392.16 24.14 391.70 23.67 389.45 23.67C388.07 23.67 387.33 24.00 387.04 24.77C386.14 27.16 385.83 28.09 385.83 28.48C385.83 28.73 385.69 29.50 385.52 30.18C385.34 30.86 385.12 31.92 385.01 32.52C384.91 33.13 384.69 33.96 384.51 34.36C384.33 34.76 383.96 36.50 383.67 38.23C383.39 39.97 383.13 41.43 383.09 41.49C383.06 41.54 382.95 42.17 382.85 42.88C382.75 43.61 382.49 44.53 382.25 45.00C381.99 45.50 381.83 46.10 381.83 46.55C381.83 46.95 381.68 47.72 381.49 48.27C381.31 48.81 381.09 49.74 381.00 50.33C380.91 50.93 380.69 51.73 380.51 52.12C379.90 53.36 380.13 53.95 381.33 54.31C382.20 54.57 384.14 54.45 384.86 54.10ZM391.50 54.29C391.74 54.17 392.22 53.54 392.62 52.83C393.00 52.14 393.49 51.32 393.69 51.00C393.90 50.68 394.23 50.04 394.42 49.58C394.91 48.42 395.59 47.39 396.04 47.14C396.49 46.89 401.07 46.74 402.90 46.91C404.83 47.09 404.73 46.89 404.94 50.92C405.11 54.17 405.46 54.57 408.02 54.47C410.20 54.39 410.07 54.67 410.14 49.62C410.18 46.13 410.08 43.25 409.74 38.17C409.44 33.54 409.30 31.19 409.19 28.33C409.11 26.26 408.98 24.77 408.86 24.54C408.46 23.81 407.87 23.67 405.15 23.67L402.62 23.67L402.10 24.22C401.82 24.52 401.36 25.18 401.10 25.68C400.83 26.18 400.44 26.80 400.22 27.05C400.01 27.31 399.83 27.60 399.83 27.70C399.83 28.01 398.52 30.84 398.17 31.28C397.99 31.52 397.83 31.88 397.83 32.08C397.83 32.29 397.69 32.63 397.52 32.85C396.98 33.56 395.92 35.39 395.52 36.33C395.30 36.84 394.84 37.77 394.50 38.42C394.15 39.06 393.78 39.88 393.66 40.25C393.55 40.62 393.35 41.06 393.23 41.25C393.10 41.43 393.00 41.70 393.00 41.86C393.00 42.01 392.75 42.47 392.45 42.86C392.15 43.26 391.80 43.85 391.68 44.17C391.55 44.49 391.23 45.03 390.96 45.38C390.70 45.73 390.22 46.59 389.90 47.30C389.58 48.00 388.98 49.24 388.57 50.05C386.72 53.64 386.95 54.50 389.75 54.50C390.48 54.50 391.27 54.40 391.50 54.29ZM462.00 54.09C462.46 53.67 462.78 52.90 462.93 51.88C462.99 51.44 463.21 50.58 463.42 49.97C463.63 49.35 464.00 47.81 464.24 46.55C465.37 40.59 465.55 39.71 465.78 39.17C465.91 38.85 466.09 38.01 466.18 37.30C466.27 36.60 466.46 35.70 466.60 35.30C466.74 34.91 466.93 34.13 467.02 33.58C467.11 33.03 467.37 32.20 467.60 31.74C467.84 31.25 468.07 30.37 468.15 29.66C468.23 28.97 468.38 28.20 468.49 27.93C468.79 27.17 468.91 24.96 468.68 24.53C468.33 23.87 467.59 23.63 466.06 23.69C464.94 23.74 464.61 23.81 464.36 24.08C464.02 24.43 463.31 26.72 463.02 28.36C462.93 28.88 462.74 29.57 462.61 29.88C462.37 30.46 461.79 33.28 461.58 34.92C461.52 35.38 461.40 36.02 461.32 36.35C461.24 36.67 461.07 37.54 460.94 38.27C460.81 39.00 460.51 40.08 460.27 40.68C460.03 41.29 459.83 42.07 459.83 42.43C459.83 42.79 459.65 43.68 459.43 44.42C459.21 45.15 458.92 46.20 458.78 46.75C458.64 47.30 458.38 48.35 458.19 49.08C457.16 53.09 457.16 53.70 458.15 54.26C458.83 54.64 461.52 54.52 462.00 54.09ZM475.48 49.76C474.44 49.47 474.43 49.46 473.72 48.28L473.11 47.25L473.12 44.67C473.13 42.34 473.17 41.96 473.55 40.88C473.79 40.21 474.03 39.31 474.09 38.88C474.23 37.83 474.88 35.80 475.72 33.78C476.36 32.24 476.49 32.05 477.79 30.83C478.59 30.08 479.66 29.28 480.33 28.93C481.39 28.37 481.60 28.32 482.98 28.31C484.33 28.29 484.58 28.33 485.43 28.76C487.41 29.76 487.77 30.78 487.61 34.92C487.50 37.91 487.02 40.48 486.27 42.06C486.03 42.56 485.83 43.10 485.83 43.24C485.83 44.29 482.93 48.33 481.58 49.16C480.42 49.88 477.10 50.20 475.48 49.76ZM398.66 41.86C398.42 41.78 398.46 41.15 398.73 40.85C399.07 40.45 400.77 37.46 400.92 36.99C400.98 36.77 401.13 36.47 401.25 36.33C401.58 35.95 402.18 34.69 402.44 33.85C402.80 32.68 403.57 31.26 403.88 31.20C404.26 31.12 404.30 31.58 404.40 36.86C404.46 40.32 404.43 41.52 404.28 41.64C404.10 41.79 399.05 41.99 398.66 41.86Z"/></svg>`;
+
+/* ---------- Icone ---------- */
+const I = (d, s=24, extra='') => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${d}</svg>`;
+const ic = {
+  travel:s=>I('<circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H16a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h7.5"/>',s),
+  lines:s=>I('<path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2"/>',s),
+  ticket:s=>I('<path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 2.5"/>',s),
+  user:s=>I('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',s),
+  swap:s=>I('<path d="M8 4v16M8 20l-4-4M8 20l4-4M16 20V4M16 4l-4 4M16 4l4 4"/>',s),
+  back:s=>I('<path d="M15 5l-7 7 7 7"/>',s),
+  chev:s=>I('<path d="M9 6l6 6-6 6"/>',s),
+  close:s=>I('<path d="M6 6l12 12M18 6L6 18"/>',s),
+  search:s=>I('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',s),
+  alert:s=>I('<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>',s),
+  info:s=>I('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>',s),
+  check:s=>I('<path d="M5 12.5l4.5 4.5L19 7"/>',s),
+  clock:s=>I('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',s),
+  star:s=>I('<path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.3L12 17.5 6.5 20.4l1-6.3L3 9.7l6.2-.9z"/>',s),
+  starF:s=>I('<path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.3L12 17.5 6.5 20.4l1-6.3L3 9.7l6.2-.9z" fill="currentColor"/>',s),
+  pin:s=>I('<path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',s),
+  loc:s=>I('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/>',s),
+  wifi:s=>I('<path d="M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0M12 19h.01"/><path d="M3 3l18 18"/>',s),
+  qr:s=>I('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/>',s),
+  train:s=>I('<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M9 21l1.5-4M15 21l-1.5-4M8.5 14h.01M15.5 14h.01"/>',s),
+  bus:s=>I('<rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16M7 21v-3M17 21v-3M8 14.5h.01M16 14.5h.01"/>',s),
+  bell:s=>I('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/>',s),
+  eye:s=>I('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',s),
+  text:s=>I('<path d="M4 7V5h11v2M9.5 5v14M7 19h5M14 12v-1h6v1M17 11v8M15.5 19h3"/>',s),
+  globe:s=>I('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',s),
+  help:s=>I('<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h.01"/>',s),
+  shield:s=>I('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',s),
+  out:s=>I('<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/>',s),
+  card:s=>I('<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M6 15h4"/>',s),
+  phone:s=>I('<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/>',s),
+  mail:s=>I('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',s),
+  sun:s=>I('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',s),
+  lift:s=>I('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8l1.5-2L12 8M12 16l1.5 2 1.5-2M12 3v18"/>',s),
+};
+
+/* ---------- Dati d'esempio (stazioni reali, orari e stati simulati) ---------- */
+const LINES = [
+  {id:'cumana', name:'Cumana', code:'CU', net:'Ferrovie flegree', color:'#0F6E8C', head:20, status:'ok',
+   stops:['Montesanto','Corso Vittorio Emanuele','Fuorigrotta','Mostra','Edenlandia','Agnano','Bagnoli','Dazio','Gerolomini','Cappuccini','Pozzuoli','Lido Arcobaleno','Arco Felice','Lucrino','Fusaro','Torregaveta']},
+  {id:'flegrea', name:'Circumflegrea', code:'CF', net:'Ferrovie flegree', color:'#5B6B1E', head:30, status:'mod',
+   alert:{t:'Bus sostitutivi tra Quarto e Licola',d:'Dopo le 21:00 la tratta è servita da bus. Fermata bus davanti a ogni stazione.'},
+   stops:['Montesanto','Piave','Soccavo','Traiano','La Trencia','Pianura','Pisani','Quarto Centro','Quarto','Quarto Officina','Grotta del Sole','Licola']},
+  {id:'sorrento', name:'Napoli – Sorrento', code:'NS', net:'Circumvesuviana', color:'#B0451A', head:30, status:'late',
+   alert:{t:'Ritardi fino a 15 minuti',d:'Rallentamenti per un guasto tecnico a Torre del Greco. Servizio attivo su tutta la linea.'},
+   stops:['Napoli Porta Nolana','Napoli Garibaldi','San Giorgio a Cremano','Portici Bellavista','Ercolano Scavi','Torre del Greco','Torre Annunziata','Pompei Scavi','Castellammare di Stabia','Vico Equense','Meta','Piano di Sorrento','Sant\'Agnello','Sorrento']},
+  {id:'scafati', name:'Napoli – Poggiomarino via Scafati', code:'PS', net:'Circumvesuviana', color:'#7A3E8E', head:30, status:'ok',
+   stops:['Napoli Porta Nolana','Napoli Garibaldi','San Giorgio a Cremano','Torre Annunziata','Pompei Santuario','Scafati','Poggiomarino']},
+  {id:'baiano', name:'Napoli – Baiano', code:'BA', net:'Circumvesuviana', color:'#2C5AA0', head:30, status:'stop',
+   alert:{t:'Linea interrotta tra Pomigliano e Baiano',d:'Lavori programmati fino a domenica. Bus sostitutivi ogni 30 minuti.'},
+   stops:['Napoli Porta Nolana','Napoli Garibaldi','Centro Direzionale','Casalnuovo','Pomigliano d\'Arco','Nola','Baiano']},
+  {id:'sarno', name:'Napoli – Sarno via Ottaviano', code:'SA', net:'Circumvesuviana', color:'#8A6D00', head:30, status:'ok',
+   stops:['Napoli Porta Nolana','Napoli Garibaldi','Sant\'Anastasia','Somma Vesuviana','Ottaviano','San Giuseppe Vesuviano','Poggiomarino','San Valentino Torio','Sarno']},
+  {id:'alifana', name:'Napoli – Piedimonte Matese', code:'AL', net:'Ferrovia Alifana', color:'#4E4E46', head:60, status:'ok',
+   stops:['Santa Maria Capua Vetere','Capua','Alvignano','Alife','Piedimonte Matese']},
+];
+const STATUS = {
+  ok:{c:'ok',t:'Regolare'}, late:{c:'warn',t:'Ritardi'}, mod:{c:'warn',t:'Modifiche'}, stop:{c:'stop',t:'Interrotta'}
+};
+const L = id => LINES.find(l=>l.id===id);
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\bs\.?\s?(?=[a-z])/g,'san ').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+const ALIAS = {'Napoli Porta Nolana':['porta nolana','circumvesuviana napoli'],'Napoli Garibaldi':['garibaldi','stazione centrale','piazza garibaldi'],'Montesanto':['cumana napoli'],'Castellammare di Stabia':['castellamare','c mare'],'Sant\'Agnello':['santagnello','san agnello'],'Pompei Scavi':['pompei','scavi di pompei','villa dei misteri'],'Pompei Santuario':['pompei'],'Pozzuoli':['puteoli'],'Ercolano Scavi':['ercolano','herculaneum'],'Torre del Greco':['torre greco']};
+function lev(a,b){ if(Math.abs(a.length-b.length)>2) return 9; const d=[...Array(b.length+1).keys()]; for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t;}} return d[b.length]; }
+function matchStation(s,q){ const n=norm(s), k=norm(q); if(!k) return 0; if(n.startsWith(k)) return 3; if(n.includes(k)) return 2;
+  if((ALIAS[s]||[]).some(a=>norm(a).includes(k))) return 2; if(lineOf(s).some(l=>norm(l.name).includes(k))) return 1;
+  if(k.length>=4 && n.split(' ').some(w=>lev(w.slice(0,k.length),k)<=1)) return 1; return 0; }
+const ALLSTOPS = [...new Set(LINES.flatMap(l=>l.stops))].sort((a,b)=>a.localeCompare(b,'it'));
+const HUBS = {'Ferrovie flegree':'Montesanto','Circumvesuviana':'Napoli Garibaldi'};
+const PRICE = 3.30; // osservato in app per Torregaveta–Montesanto, tariffa NA3
+const VALID_MIN = 120; // durata d'esempio, da verificare con EAV
+
+/* ---------- Stato ---------- */
+const now0 = new Date();
+const S = {
+  tab:'intro', reg:false, stack:{intro:[{r:'splash'}],viaggia:[{r:'viaggia'}],linee:[{r:'linee'}],biglietti:[{r:'biglietti'}],profilo:[{r:'profilo'}]},
+  from:'Torregaveta', to:'Montesanto', day:0, mode:'now', tripSel:null, qty:1, pay:'satispay',
+  offline:false, fail:false, big:false, calm:false, guest:true, notif:{line:true,exp:true,promo:false},
+  favs:[{id:'f1',name:'Casa → Lavoro',from:'Torregaveta',to:'Montesanto'},{id:'f2',name:'Al mare',from:'Napoli Porta Nolana',to:'Sorrento'}],
+  favStations:['Fuorigrotta'],
+  recent:['Pozzuoli','Fuorigrotta','Napoli Garibaldi'],
+  tickets:[
+    {id:'T-48213',from:'Montesanto',to:'Fuorigrotta',qty:1,price:PRICE,bought:new Date(now0-86400000*2),state:'todo'},
+    {id:'T-47720',from:'Torregaveta',to:'Montesanto',qty:1,price:PRICE,bought:new Date(now0-86400000*6),state:'used',activated:new Date(now0-86400000*6+600000)},
+  ],
+  lineQuery:'', stationQuery:'', pickFor:'from', otp:false, sheet:null, toast:null, payStep:0,
+};
+const cur = () => S.stack[S.tab][S.stack[S.tab].length-1];
+
+/* ---------- Tempo e corse ---------- */
+const pad2 = n => String(n).padStart(2,'0');
+const hm = d => `${d.getHours()}:${pad2(d.getMinutes())}`;
+const minsTo = d => Math.round((d - new Date())/60000);
+const hash = s => [...s].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
+const eur = v => v.toFixed(2).replace('.',',')+' €';
+function baseDate(){ const d=new Date(); if(S.day>0){d.setDate(d.getDate()+S.day); if(S.mode==='now') d.setHours(7,0,0,0);} return d; }
+function lineBetween(a,b){ return LINES.find(l=>l.stops.includes(a)&&l.stops.includes(b)&&a!==b); }
+function lineOf(s){ return LINES.filter(l=>l.stops.includes(s)); }
+function departures(line, station, dir, from, n=6){
+  // dir: +1 verso la fine dell'elenco, -1 verso l'inizio
+  const idx=line.stops.indexOf(station), h=line.head;
+  const off=(hash(line.id+station+dir)%h);
+  const t=new Date(from); t.setSeconds(0,0);
+  const m=t.getHours()*60+t.getMinutes();
+  let first=Math.ceil((m-off)/h)*h+off;
+  const out=[];
+  for(let k=0;k<n;k++){
+    const mm=first+k*h, d=new Date(t); d.setHours(0,mm,0,0);
+    const rt = S.day===0 && !S.offline && k<2 && minsTo(d)<45;
+    let delay=0;
+    if(rt){ delay = line.status==='late' ? [7,12][k] : (hash(line.id+mm)%5===0?2:0); }
+    out.push({dep:d,delay,rt,dest: dir>0?line.stops[line.stops.length-1]:line.stops[0]});
+  }
+  return out;
+}
+function trips(){
+  const a=S.from,b=S.to; if(!a||!b||a===b) return {list:[],why:'same'};
+  const from=baseDate(); const direct=lineBetween(a,b);
+  const mk=(legs)=>{
+    const first=legs[0], last=legs[legs.length-1];
+    return {id:legs.map(l=>l.line.id+hm(l.dep)).join('-'),legs,dep:first.dep,arr:last.arr,delay:first.delay,rt:first.rt,
+      dur:Math.round((last.arr-first.dep)/60000), changes:legs.length-1, price:PRICE};
+  };
+  const leg=(line,x,y,after,i)=>{
+    const ix=line.stops.indexOf(x), iy=line.stops.indexOf(y), dir=iy>ix?1:-1;
+    const d=departures(line,x,dir,after,i+1)[i];
+    const n=Math.abs(iy-ix); const run=Math.round(n*2.7+1);
+    const dep=new Date(+d.dep+d.delay*60000), arr=new Date(+dep+run*60000);
+    return {line,from:x,to:y,dep,sched:d.dep,arr,delay:d.delay,rt:d.rt,n,dir,dest:d.dest};
+  };
+  if(direct){ return {list:[0,1,2,3,4].map(i=>mk([leg(direct,a,b,from,i)]))}; }
+  const la=lineOf(a)[0], lb=lineOf(b)[0];
+  if(la&&lb&&la.net===lb.net&&HUBS[la.net]){
+    const h=HUBS[la.net];
+    const A=lineOf(a).find(l=>l.stops.includes(h)), B=lineOf(b).find(l=>l.stops.includes(h));
+    if(A&&B){
+      const list=[0,1,2,3].map(i=>{const l1=leg(A,a,h,from,i); const l2=leg(B,h,b,new Date(+l1.arr+4*60000),0); return mk([l1,l2]);});
+      return {list};
+    }
+  }
+  return {list:[],why:'none'};
+}
+function statusChip(st,short){ const s=STATUS[st]; return `<span class="chip ${s.c}"><i></i>${s.t}</span>`; }
+function lineBadge(l){ return `<span class="lb"><span class="sq" style="background:${l.color}">${l.code}</span>${l.name}</span>`; }
+function rtChip(t){ if(S.offline) return `<span class="chip plain">Orario programmato</span>`;
+  if(!t.rt) return `<span class="chip plain">Programmato</span>`;
+  return t.delay>0 ? `<span class="chip warn rt"><i></i>+${t.delay} min · tempo reale</span>` : `<span class="chip ok rt"><i></i>In orario · tempo reale</span>`; }
+function inMin(d){ const m=minsTo(d); if(m<=0) return 'ora'; if(m<60) return `tra ${m} min`; return `alle ${hm(d)}`; }
+function dayLabel(off){ const d=new Date(); d.setDate(d.getDate()+off); return {w:off===0?'Oggi':off===1?'Domani':d.toLocaleDateString('it-IT',{weekday:'short'}).replace('.',''),n:d.getDate(),full:d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})}; }
+
+/* ---------- Navigazione ---------- */
+function go(r,p={}){ S.stack[S.tab].push({r,...p}); render(true); }
+function back(){ const st=S.stack[S.tab]; if(st.length>1){st.pop(); render(true);} }
+function tab(t){ if(S.tab===t){ S.stack[t]=[S.stack[t][0]]; } S.tab=t; render(true); }
+function toast(msg){ S.toast=msg; renderLayer(); clearTimeout(toast.t); toast.t=setTimeout(()=>{S.toast=null;renderLayer();},2600); }
+function sheet(s){ S.sheet=s; renderLayer(); }
+
+/* ---------- Schermate ---------- */
+const V = {};
+
+V.viaggia = () => {
+  const active = S.tickets.find(t=>t.state==='active');
+  const todo = S.tickets.filter(t=>t.state==='todo');
+  const myLines=[...new Set(S.favs.map(f=>lineBetween(f.from,f.to)).filter(Boolean))];
+  const alerts=myLines.filter(l=>l.alert);
+  return `
+  <section class="hero">
+    <div class="top">${LOGO_W}<button class="iconbtn" data-act="notifs" aria-label="Avvisi">${ic.bell(22)}</button></div>
+    <h1>Dove andiamo?</h1>
+    <p class="sub">Orari in tempo reale, avvisi e biglietto in un solo posto.</p>
+  </section>
+  <div class="wrap lift">
+    <div class="card">
+      <div class="od">
+        <button class="f" data-act="pick" data-for="from"><span class="label">Da</span><b class="${S.from?'':'ph'}">${S.from||'Scegli stazione'}</b></button>
+        <button class="f" data-act="pick" data-for="to"><span class="label">A</span><b class="${S.to?'':'ph'}">${S.to||'Scegli stazione'}</b></button>
+        <button class="swap" data-act="swap" aria-label="Inverti partenza e arrivo">${ic.swap(20)}</button>
+      </div>
+      <div style="padding:0 16px 16px;display:flex;flex-direction:column;gap:14px">
+        <div class="pills" role="group" aria-label="Giorno">
+          ${[0,1,2,3,4,5,6].map(o=>{const d=dayLabel(o);return `<button class="pill" aria-pressed="${S.day===o}" data-act="day" data-v="${o}">${d.w}<b class="num">${d.n}</b></button>`}).join('')}
+        </div>
+        <div class="seg" role="group" aria-label="Orario">
+          <button aria-pressed="${S.mode==='now'}" data-act="mode" data-v="now">${S.day===0?'Parti adesso':'Dalle 7:00'}</button>
+          <button aria-pressed="${S.mode==='arr'}" data-act="mode" data-v="arr">Arriva entro le 9:00</button>
+        </div>
+        <button class="btn primary" data-act="search" ${S.from&&S.to?'':'disabled'}>${ic.search(20)} Cerca soluzioni</button>
+      </div>
+    </div>
+
+    ${active?`<button class="tk-mini" data-act="openTicket" data-id="${active.id}">
+      <span class="qr-ic">${ic.qr(26)}</span>
+      <span class="grow"><b>Biglietto attivo</b><small class="num" data-count="${active.id}">${countdown(active)}</small></span>${ic.chev(20)}</button>`
+    : todo.length?`<button class="tk-mini" data-act="openTicket" data-id="${todo[0].id}">
+      <span class="qr-ic">${ic.qr(26)}</span>
+      <span class="grow"><b>${todo[0].from} → ${todo[0].to}</b><small>Biglietto pronto · attivalo quando sali</small></span>${ic.chev(20)}</button>`:''}
+
+    <section class="sec">
+      <div class="sec-h"><h2>I tuoi percorsi</h2><button class="link" data-act="favHelp">Modifica</button></div>
+      <div class="hscroll">
+        ${S.favs.map(favCard).join('')}
+        <button class="card fav" data-act="favHelp" style="justify-content:center;align-items:center;color:var(--ink-2);border:1.5px dashed var(--line);box-shadow:none;background:transparent">${ic.star(24)}<span class="small" style="text-align:center">Salva una ricerca per vederla qui con il prossimo treno</span></button>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-h"><h2>Sulle tue linee</h2><button class="link" data-act="tabLinee">Tutte le linee</button></div>
+      ${myLines.map(l=> l.alert
+        ? `<button class="alert ${l.status==='stop'?'stop':''}" data-act="openLine" data-id="${l.id}">${ic.alert(20)}<span class="grow"><b>${l.name}: ${l.alert.t.toLowerCase()}</b><p>${l.alert.d}</p></span></button>`
+        : `<button class="alert ok" data-act="openLine" data-id="${l.id}">${ic.check(20)}<span class="grow"><b>${l.name}: servizio regolare</b><p>Nessun avviso attivo. Ti avvisiamo noi se cambia qualcosa.</p></span></button>`).join('')}
+    </section>
+    <p class="small muted" style="margin:0">Dati di esempio per il prototipo <span class="ex">es.</span></p>
+  </div>`;
+};
+function favCard(f){
+  const keep=[S.from,S.to,S.day,S.mode]; S.from=f.from;S.to=f.to;S.day=0;S.mode='now';
+  const r=trips(); [S.from,S.to,S.day,S.mode]=keep;
+  const t=r.list[0]; const l=t?t.legs[0].line:null;
+  return `<button class="card fav" data-act="runFav" data-id="${f.id}">
+    <span class="row between"><span class="label">${f.name}</span>${l?statusChip(l.status):''}</span>
+    <span class="route">${f.from} → ${f.to}</span>
+    ${t?`<span class="row between" style="align-items:flex-end"><span class="big num">${S.offline?hm(t.dep):inMin(t.dep).replace('tra ','')}${!S.offline&&minsTo(t.dep)<60&&minsTo(t.dep)>0?'':''}</span>
+      <span class="small muted" style="text-align:right">${S.offline?'programmato':t.rt?(t.delay?`+${t.delay} min`:'in orario'):'programmato'}<br>parte ${hm(t.dep)}</span></span>`:''}
+  </button>`;
+}
+
+V.cerca = () => {
+  const q=S.stationQuery.trim().toLowerCase();
+  const res=q?ALLSTOPS.map(s=>[s,matchStation(s,q)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]):[];
+  const item=s=>`<button class="li" data-act="setStation" data-v="${s}">${ic.pin(20)}<span class="grow"><span class="t">${hl(s,q)}</span><span class="s" style="display:block">${lineOf(s).map(l=>l.name).join(' · ')}</span></span></button>`;
+  return `
+  <div class="bar">
+    <button class="iconbtn" data-act="back" aria-label="Indietro">${ic.back(22)}</button>
+    <div class="bt"><b>${S.pickFor==='from'?'Da dove parti?':'Dove vai?'}</b></div>
+  </div>
+  <div class="wrap" style="gap:20px">
+    <label class="search">${ic.search(20)}<input id="q-station" type="search" placeholder="Stazione, fermata o linea" value="${S.stationQuery.replace(/"/g,'&quot;')}" autocomplete="off" aria-label="Cerca stazione"></label>
+    ${q?`<div class="card list">${res.length?res.slice(0,12).map(item).join(''):`<div class="empty"><h3>Nessuna stazione con questo nome</h3><p>Prova con una parte del nome ("Pozz"), con il nome della linea ("Cumana") o sfoglia le linee.</p><button class="btn ghost" data-act="tabLinee" style="width:auto">Sfoglia le linee</button></div>`}</div>`
+    :`<button class="card li" data-act="locate" style="border:0">${ic.loc(20)}<span class="grow"><span class="t">Usa la mia posizione</span><span class="s" style="display:block">Trova la stazione più vicina</span></span></button>
+      <section class="sec"><span class="label">Recenti</span><div class="card list">${S.recent.map(item).join('')}</div></section>
+      <section class="sec"><span class="label">Tutte le stazioni · ${ALLSTOPS.length}</span><div class="card list">${ALLSTOPS.map(item).join('')}</div></section>`}
+  </div>`;
+};
+function hl(s,q){ if(!q) return s; const i=s.toLowerCase().indexOf(q); if(i<0) return s; return s.slice(0,i)+'<mark style="background:var(--warn-bg);color:inherit">'+s.slice(i,i+q.length)+'</mark>'+s.slice(i+q.length); }
+
+V.risultati = () => {
+  const r=trips(); const d=dayLabel(S.day);
+  const isFav=S.favs.some(f=>f.from===S.from&&f.to===S.to);
+  return `
+  <div class="bar red">
+    <button class="iconbtn" data-act="back" aria-label="Indietro">${ic.back(22)}</button>
+    <div class="bt"><b>${S.from} → ${S.to}</b><small>${d.full} · ${S.mode==='now'?(S.day===0?'da adesso':'dalle 7:00'):'arrivo entro le 9:00'}</small></div>
+    <button class="iconbtn" data-act="toggleFav" aria-label="${isFav?'Rimuovi dai percorsi':'Salva percorso'}" aria-pressed="${isFav}">${isFav?ic.starF(22):ic.star(22)}</button>
+  </div>
+  <div class="wrap" style="gap:14px">
+    <div class="pills" role="group" aria-label="Giorno">${[0,1,2,3,4,5,6].map(o=>{const x=dayLabel(o);return `<button class="pill" aria-pressed="${S.day===o}" data-act="day" data-v="${o}">${x.w}<b class="num">${x.n}</b></button>`}).join('')}</div>
+    ${r.list.length?`
+    <div class="legend"><span class="chip plain">${new Date(baseDate()).getDay()===0?'Orario festivo':'Orario feriale'}</span><span>${S.offline?'Senza rete: solo orari programmati':'<b style="color:var(--ok)">●</b> Tempo reale: posizione del treno aggiornata ogni 30 s'}</span></div>
+    ${r.list.map((t,i)=>tripCard(t,i)).join('')}
+    <p class="small muted" style="margin:4px 0 0">Prezzi e orari d'esempio. Prezzo osservato nell'app: Torregaveta → Montesanto, 3,30 €.</p>`
+    : r.why==='same'? `<div class="card empty"><div class="ic">${ic.swap(28)}</div><h3>Partenza e arrivo coincidono</h3><p>Scegli due stazioni diverse.</p><button class="btn ghost" data-act="back" style="width:auto">Cambia stazioni</button></div>`
+    : `<div class="card empty"><div class="ic">${ic.train(28)}</div><h3>Nessuna soluzione solo EAV</h3><p>${S.from} e ${S.to} sono su reti diverse. Serve un tratto con metro o bus di un altro operatore.</p><button class="btn ghost" data-act="back" style="width:auto">Cambia stazioni</button></div>`}
+  </div>`;
+};
+function tripCard(t,i){
+  const l=t.legs[0].line;
+  return `<button class="card trip" data-act="openTrip" data-i="${i}" aria-label="Corsa delle ${hm(t.dep)}, arrivo ${hm(t.arr)}">
+    <span class="row between" style="flex-wrap:wrap;gap:6px">${t.legs.map(x=>lineBadge(x.line)).join('<span class="muted">›</span>')}${rtChip(t)}</span>
+    <span class="times">
+      <span class="tm num">${t.delay?`<s>${hm(t.legs[0].sched)}</s>`:''}${hm(t.dep)}</span>
+      <span class="dur"><span>${t.dur} min</span>${t.changes?'<i class="chg"></i>':''}</span>
+      <span class="tm num" style="text-align:right">${hm(t.arr)}</span>
+    </span>
+    <span class="foot">
+      <span class="small muted">${t.changes?`1 cambio a ${t.legs[0].to}`:'Diretto'} · ${t.legs.reduce((a,x)=>a+x.n,0)} fermate${i===0&&S.day===0&&!S.offline?` · <b style="color:var(--ink)">${inMin(t.dep)}</b>`:''}</span>
+      <span class="price num">${eur(t.price)}</span>
+    </span>
+  </button>`;
+}
+
+V.corsa = () => {
+  const c=cur(); const r=trips(); const t=r.list[c.i]; if(!t) return V.risultati();
+  const first=t.legs[0];
+  return `
+  <div class="bar">
+    <button class="iconbtn" data-act="back" aria-label="Indietro">${ic.back(22)}</button>
+    <div class="bt"><b>${hm(t.dep)} → ${hm(t.arr)}</b><small>${t.dur} min · ${t.changes?'1 cambio':'diretto'}</small></div>
+  </div>
+  <div class="wrap" style="gap:18px">
+    ${first.line.alert?`<button class="alert ${first.line.status==='stop'?'stop':''}" data-act="openLine" data-id="${first.line.id}">${ic.alert(20)}<span class="grow"><b>${first.line.alert.t}</b><p>${first.line.alert.d}</p></span></button>`:''}
+    ${t.rt&&!S.offline?`<div class="card pad row" style="gap:14px"><span class="chip ${t.delay?'warn':'ok'} rt"><i></i>${t.delay?`+${t.delay} min`:'In orario'}</span><span class="grow small">${(()=>{const st=first.line.stops, k=st.indexOf(first.from)-first.dir*2; return k<0||k>=st.length?`Il treno per <b>${first.dest}</b> è al capolinea di <b>${first.from}</b>. Parte ${inMin(t.dep)}.`:`Il treno per <b>${first.dest}</b> è a <b>${st[k]}</b>. Arriva a ${first.from} ${inMin(t.dep)}.`})()}</span></div>`:
+      `<div class="card pad row small">${ic.clock(20)}<span class="grow">Orario programmato. Il tempo reale compare 45 minuti prima della partenza.</span></div>`}
+    ${t.legs.map((x,k)=>legBlock(x,k,t)).join('<div class="row small muted" style="padding:0 8px">'+ic.clock(18)+'<span>Cambio a '+(t.legs[0].to)+': 4 minuti</span></div>')}
+    <div class="card pad" style="display:flex;flex-direction:column;gap:12px">
+      <span class="label">Biglietto per questa corsa</span>
+      <div class="row between"><span><b>Corsa singola</b><br><span class="small muted">Fascia NA3 · valido ${VALID_MIN} min dall'attivazione <span class="ex">es.</span></span></span><span class="price num">${eur(t.price)}</span></div>
+    </div>
+  </div>
+  <div class="sticky-cta">
+    <button class="btn primary" data-act="buy" ${S.offline?'disabled':''}>${ic.ticket(20)} ${S.offline?'Serve la rete per acquistare':'Acquista biglietto · '+eur(t.price)}</button>
+  </div>`;
+};
+function legBlock(x,k,t){
+  const s=x.line.stops, a=s.indexOf(x.from), b=s.indexOf(x.to); const seq=a<b?s.slice(a,b+1):s.slice(b,a+1).reverse();
+  return `<div class="card">
+    <div class="pad row between" style="padding-bottom:4px">${lineBadge(x.line)}<span class="small muted">direzione ${x.dest}</span></div>
+    <ol class="tl" style="--lc:${x.line.color}">
+      ${seq.map((st,i)=>{const tm=new Date(+x.dep+Math.round(i*2.7+(i?1:0))*60000);const end=i===0||i===seq.length-1;
+        return `<li class="${end?'end':''}"><span class="tt num">${end||i%3===0?hm(tm):''}</span><span class="nd"></span><button class="st" data-act="openStation" data-v="${st}">${st}</button></li>`}).join('')}
+    </ol>
+  </div>`;
+}
+
+V.riepilogo = () => {
+  const c=cur(); const r=trips(); const t=r.list[c.i]||r.list[0]; S.tripSel=t;
+  const tot=t.price*S.qty;
+  const pm=[['carta','Carta di credito o debito','VISA'],['satispay','Satispay','S'],['postepay','Postepay','PP']];
+  return `
+  <div class="bar">
+    <button class="iconbtn" data-act="back" aria-label="Indietro">${ic.back(22)}</button>
+    <div class="bt"><b>Riepilogo</b><small>Passo 1 di 2</small></div>
+  </div>
+  <div class="wrap" style="gap:18px">
+    <div class="card pad" style="display:flex;flex-direction:column;gap:14px">
+      <div><span class="label">Tratta</span><div class="title" style="font-size:1.375rem;margin-top:4px">${S.from} → ${S.to}</div></div>
+      <div class="kv">
+        <div><span class="label">Biglietto</span><b>Corsa singola</b></div>
+        <div><span class="label">Fascia</span><b>NA3</b></div>
+        <div><span class="label">Validità</span><b>${VALID_MIN} min dall'attivazione <span class="ex">es.</span></b></div>
+        <div><span class="label">Quando</span><b>Lo attivi tu, quando sali</b></div>
+      </div>
+      <p class="small muted" style="margin:0">Vale per qualsiasi treno su questa tratta. Non è legato all'orario delle ${hm(t.dep)}.</p>
+    </div>
+    <div class="card pad row between">
+      <span><b>Passeggeri</b><br><span class="small muted">Un biglietto per persona</span></span>
+      <span class="qty"><button data-act="qty" data-v="-1" aria-label="Meno" ${S.qty<=1?'disabled':''}>−</button><output class="num" aria-live="polite">${S.qty}</output><button data-act="qty" data-v="1" aria-label="Più" ${S.qty>=6?'disabled':''}>+</button></span>
+    </div>
+    <section class="sec">
+      <span class="label">Paga con</span>
+      <div class="card list" role="radiogroup">
+        ${pm.map(([v,n,b])=>`<label class="radio"><input type="radio" name="pay" id="pay-${v}" value="${v}" ${S.pay===v?'checked':''} data-act="pay"><span class="pm">${b}</span><span class="grow">${n}</span></label>`).join('')}
+      </div>
+    </section>
+    <p class="small muted" style="margin:-8px 0 0">Il borsellino elettronico non vale per Campania Express e Cuma Express.</p>
+    ${S.guest?`<div class="alert">${ic.info(20)}<span class="grow"><b>Stai acquistando senza account</b><p>Il biglietto resta solo su questo telefono. Con un account lo ritrovi su ogni dispositivo.</p><button class="link" data-act="login" style="margin-top:6px">Accedi o registrati</button></span></div>`:''}
+  </div>
+  <div class="sticky-cta">
+    <div class="total"><span class="muted">Totale${S.qty>1?` · ${S.qty} biglietti`:''}</span><span class="price num">${eur(tot)}</span></div>
+    <button class="btn primary" data-act="pay-now">Paga ${eur(tot)} con ${pm.find(p=>p[0]===S.pay)[1].split(' ')[0]}</button>
+  </div>`;
+};
+
+V.pagamento = () => {
+  const st=S.payStep;
+  if(st===-1) return `<div class="center">
+    <div class="empty ic" style="width:72px;height:72px;border-radius:50%;background:var(--warn-bg);color:var(--warn);display:grid;place-items:center">${ic.alert(32)}</div>
+    <h2 class="title" style="font-size:1.625rem">Pagamento non riuscito</h2>
+    <p class="muted" style="margin:0;max-width:30ch">${S.pay==='satispay'?'Satispay':'La banca'} ha rifiutato l'operazione. Non ti è stato addebitato nulla, quindi riprovare non crea un doppio acquisto.</p>
+    <div style="display:flex;flex-direction:column;gap:8px;width:100%;margin-top:8px">
+      <button class="btn primary" data-act="retry">Riprova</button>
+      <button class="btn ghost" data-act="back">Cambia metodo di pagamento</button>
+    </div></div>`;
+  const s=[['Pagamento inviato a '+({carta:'circuito carta',satispay:'Satispay',postepay:'Postepay'})[S.pay]],['Conferma ricevuta'],['Biglietto emesso']];
+  return `<div class="center">
+    <div class="spin" role="progressbar" aria-label="Pagamento in corso"></div>
+    <h2 class="title" style="font-size:1.625rem">Stiamo verificando il pagamento</h2>
+    <p class="muted" style="margin:0;max-width:30ch">Di solito servono pochi secondi. Se chiudi l'app, il biglietto comparirà comunque in Biglietti.</p>
+    <ol class="steps">${s.map((x,i)=>`<li class="${i<st?'done':i===st?'now':''}"><span class="b">${i<st?ic.check(14):''}</span>${x[0]}</li>`).join('')}</ol>
+  </div>`;
+};
+
+function countdown(t){
+  const end=+t.activated+VALID_MIN*60000; const left=Math.max(0,end-Date.now());
+  const h=Math.floor(left/3600000), m=Math.floor(left%3600000/60000), s=Math.floor(left%60000/1000);
+  return `Scade tra ${h}:${pad2(m)}:${pad2(s)}`;
+}
+V.biglietto = () => {
+  const c=cur(); const t=S.tickets.find(x=>x.id===c.id); if(!t) return V.biglietti();
+  const st=t.state;
+  const head={todo:['Pronto da usare','plain'],active:['Attivo','ok'],used:['Scaduto','plain']}[st];
+  return `
+  <div class="bar">
+    <button class="iconbtn" data-act="back" aria-label="Indietro">${ic.back(22)}</button>
+    <div class="bt"><b>Biglietto</b><small>${t.id}</small></div>
+  </div>
+  <div class="wrap" style="gap:18px">
+    <article class="pass">
+      <div class="ph ${st==='used'?'used':''}">
+        <div class="row between"><span class="chip" style="background:rgba(255,255,255,.18);color:#fff"><i style="${st==='active'?'background:#7CF0A9':''}"></i>${head[0]}</span><span class="small" style="opacity:.9">Corsa singola · NA3</span></div>
+        <div class="ft">
+          <div class="c"><span class="label" style="color:rgba(255,255,255,.8)">Da</span><b>${t.from}</b></div>
+          <div class="mid"><hr>${ic.train(18)}<hr></div>
+          <div class="c r"><span class="label" style="color:rgba(255,255,255,.8)">A</span><b>${t.to}</b></div>
+        </div>
+      </div>
+      <div class="perf"><i></i><i></i></div>
+      <div class="pb">
+        ${st==='active'?`
+          <div class="row between" style="align-items:flex-end"><div><span class="label">Tempo rimasto</span><div class="count num" data-count2="${t.id}">${countdown(t).replace('Scade tra ','')}</div></div><span class="small muted" style="text-align:right">Attivato alle ${hm(t.activated)}<br>valido ${VALID_MIN} min <span class="ex">es.</span></span></div>
+          <div class="meter"><i data-meter="${t.id}" style="width:${Math.max(0,100-(Date.now()-t.activated)/(VALID_MIN*600))}%"></i></div>
+          <div class="qrbox"><canvas width="29" height="29" data-qr="${t.id}" aria-label="Codice QR del biglietto"></canvas></div>
+          <div class="liveband" aria-label="Banda di controllo animata"><span data-live>${liveStr()}</span></div>
+          <p class="small muted" style="margin:0;text-align:center">Avvicina il QR al lettore del tornello, a circa 10 cm. La banda animata prova al personale che non è uno screenshot. Funziona anche senza rete.</p>
+          <button class="btn ghost" data-act="gate" data-id="${t.id}">Il tornello non legge il QR?</button>`
+        : st==='todo'?`
+          <div class="qrbox off"><canvas width="29" height="29" data-qr="${t.id}"></canvas><div class="lock">Il QR compare quando attivi il biglietto</div></div>
+          <button class="btn primary" data-act="activate" data-id="${t.id}">Attiva ora</button>
+          <p class="small muted" style="margin:0;text-align:center">Attivalo solo quando sei sul treno o al tornello. Da quel momento hai ${VALID_MIN} minuti <span class="ex">es.</span></p>`
+        : `<div class="qrbox off"><canvas width="29" height="29" data-qr="${t.id}"></canvas><div class="lock">Biglietto scaduto</div></div>`}
+        <div class="kv">
+          <div><span class="label">Passeggeri</span><b>${t.qty}</b></div>
+          <div><span class="label">Prezzo</span><b class="num">${eur(t.price*t.qty)}</b></div>
+          <div><span class="label">Acquistato</span><b>${t.bought.toLocaleDateString('it-IT',{day:'numeric',month:'short'})}, ${hm(t.bought)}</b></div>
+          <div><span class="label">Codice</span><b class="num">${t.id}</b></div>
+        </div>
+      </div>
+    </article>
+    <div class="card list">
+      <button class="li" data-act="ticketHelp">${ic.help(20)}<span class="grow t">Problemi con il biglietto?</span>${ic.chev(18)}</button>
+      <button class="li" data-act="receipt">${ic.mail(20)}<span class="grow t">Ricevuta d'acquisto</span>${ic.chev(18)}</button>
+    </div>
+  </div>`;
+};
+function liveStr(){ const d=new Date(); return `${d.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'})} · ${hm(d)}:${pad2(d.getSeconds())}`; }
+
+V.biglietti = () => {
+  const g={active:S.tickets.filter(t=>t.state==='active'),todo:S.tickets.filter(t=>t.state==='todo'),used:S.tickets.filter(t=>t.state==='used')};
+  const row=t=>`<button class="li" data-act="openTicket" data-id="${t.id}"><span class="qr-ic" style="width:40px;height:40px;border-radius:10px;background:${t.state==='active'?'var(--red)':'var(--surface-2)'};color:${t.state==='active'?'#fff':'var(--ink)'};display:grid;place-items:center;flex:none">${ic.ticket(20)}</span><span class="grow"><span class="t" style="display:block">${t.from} → ${t.to}</span><span class="s ${t.state==='active'?'num':''}" ${t.state==='active'?`data-count="${t.id}"`:''}>${t.state==='active'?countdown(t):t.state==='todo'?'Corsa singola · da attivare':'Usato il '+t.activated.toLocaleDateString('it-IT',{day:'numeric',month:'short'})}</span></span>${ic.chev(18)}</button>`;
+  return `
+  <section class="hero short">
+    <div class="top">${LOGO_W}</div>
+    <h1 style="font-size:2.125rem">Biglietti</h1>
+  </section>
+  <div class="wrap">
+    ${g.active.length?`<section class="sec"><span class="label">Attivi · puoi salire adesso</span><div class="card list">${g.active.map(row).join('')}</div></section>`:''}
+    <section class="sec"><span class="label">Da usare · attivali quando sali</span>${g.todo.length?`<div class="card list">${g.todo.map(row).join('')}</div>`:`<div class="card empty"><p>Nessun biglietto da usare.</p></div>`}</section>
+    <section class="sec">
+      <div class="sec-h"><h2>Compra</h2></div>
+      <div class="card list">
+        <button class="li" data-act="buyRoute">${ic.train(22)}<span class="grow"><span class="t" style="display:block">Corsa singola</span><span class="s">Scegli partenza e arrivo, il prezzo si calcola da solo</span></span>${ic.chev(18)}</button>
+        <button class="li" data-act="soon">${ic.card(22)}<span class="grow"><span class="t" style="display:block">Abbonamenti</span><span class="s">Mensili e annuali per la tua tratta</span></span>${ic.chev(18)}</button>
+      </div>
+    </section>
+    ${g.used.length?`<section class="sec"><span class="label">Scaduti</span><div class="card list">${g.used.map(row).join('')}</div></section>`:''}
+  </div>`;
+};
+
+V.linee = () => {
+  const q=S.lineQuery.trim().toLowerCase();
+  const ls=LINES.filter(l=>!q||l.name.toLowerCase().includes(q)||l.net.toLowerCase().includes(q)||l.stops.some(s=>s.toLowerCase().includes(q)));
+  const nets=[...new Set(ls.map(l=>l.net))];
+  const bad=LINES.filter(l=>l.status!=='ok').length;
+  return `
+  <section class="hero short">
+    <div class="top">${LOGO_W}</div>
+    <h1 style="font-size:2.125rem">Linee</h1>
+    <p class="sub">${bad?`${bad} linee con avvisi, le altre regolari`:'Tutte le linee regolari'} · aggiornato alle ${hm(new Date())}</p>
+  </section>
+  <div class="wrap">
+    <label class="search">${ic.search(20)}<input id="q-line" type="search" placeholder="Linea o stazione" value="${S.lineQuery.replace(/"/g,'&quot;')}" aria-label="Cerca linea o stazione"></label>
+    ${S.favStations.length&&!q?`<section class="sec"><span class="label">Stazioni salvate</span><div class="card list">${S.favStations.map(s=>`<button class="li" data-act="openStation" data-v="${s}">${ic.pin(20)}<span class="grow t">${s}</span>${ic.chev(18)}</button>`).join('')}</div></section>`:''}
+    ${nets.map(n=>`<section class="sec"><span class="label">${n}</span><div class="card list">${ls.filter(l=>l.net===n).map(l=>`
+      <button class="li" data-act="openLine" data-id="${l.id}"><span class="lb"><span class="sq" style="background:${l.color};width:32px;height:32px;font-size:13px;border-radius:8px">${l.code}</span></span>
+        <span class="grow"><span class="t" style="display:block">${l.name}</span><span class="s">${l.alert?l.alert.t:l.stops[0]+' – '+l.stops[l.stops.length-1]}</span></span>${statusChip(l.status)}</button>`).join('')}</div></section>`).join('')}
+    ${!ls.length?`<div class="card empty"><h3>Nessuna linea trovata</h3><p>Prova con il nome di una stazione.</p></div>`:''}
+    <section class="sec"><span class="label">Bus EAV</span><div class="card list"><button class="li" data-act="soon">${ic.bus(22)}<span class="grow"><span class="t" style="display:block">Cerca una fermata bus</span><span class="s">Orari per fermata e linea</span></span>${ic.chev(18)}</button></div></section>
+    <p class="small muted" style="margin:0">Stati delle linee e avvisi d'esempio <span class="ex">es.</span></p>
+  </div>`;
+};
+
+V.linea = () => {
+  const l=L(cur().id);
+  return `
+  <div class="bar" style="background:${l.color};color:#fff;border:0">
+    <button class="iconbtn" data-act="back" aria-label="Indietro" style="color:#fff">${ic.back(22)}</button>
+    <div class="bt"><b>${l.name}</b><small style="color:rgba(255,255,255,.85)">${l.net}</small></div>
+  </div>
+  <div class="linehead" style="background:${l.color};padding-top:4px">
+    <div class="row between"><span>${l.stops[0]} – ${l.stops[l.stops.length-1]}</span><span class="chip" style="background:rgba(255,255,255,.95);color:#1B1B18"><i style="color:${({ok:'#17703F',late:'#B36B00',mod:'#B36B00',stop:'#1B1B18'})[l.status]}"></i>${STATUS[l.status].t}</span></div>
+  </div>
+  <div class="wrap" style="gap:18px">
+    ${l.alert?`<div class="alert ${l.status==='stop'?'stop':''}">${ic.alert(20)}<span class="grow"><b>${l.alert.t}</b><p>${l.alert.d}</p><p class="small" style="margin-top:6px">Pubblicato oggi alle 6:40 <span class="ex">es.</span></p></span></div>`
+      :`<div class="alert ok">${ic.check(20)}<span class="grow"><b>Servizio regolare</b><p>Nessun avviso attivo su questa linea.</p></span></div>`}
+    <div class="card pad tg" style="border:0;padding:12px 16px">${ic.bell(20)}<span class="grow"><b>Avvisami per questa linea</b><br><span class="small muted">Ritardi, scioperi e lavori</span></span><input type="checkbox" id="notif-${l.id}" ${S.notif.line?'checked':''} data-act="notifLine" aria-label="Avvisi per questa linea"></div>
+    <section class="sec"><span class="label">Fermate · ${l.stops.length}</span>
+      <div class="card"><ol class="tl" style="--lc:${l.color}">
+        ${l.stops.map((s,i)=>`<li class="${i===0||i===l.stops.length-1?'end':''}"><span class="tt small muted">${i===0||i===l.stops.length-1?'capolinea':''}</span><span class="nd"></span><button class="st" data-act="openStation" data-v="${s}">${s}</button></li>`).join('')}
+      </ol></div>
+    </section>
+  </div>`;
+};
+
+V.stazione = () => {
+  const s=cur().v; const ls=lineOf(s); const fav=S.favStations.includes(s);
+  const deps=[]; ls.forEach(l=>{const i=l.stops.indexOf(s); if(i<l.stops.length-1) deps.push(...departures(l,s,1,new Date(),3).map(d=>({...d,l}))); if(i>0) deps.push(...departures(l,s,-1,new Date(),3).map(d=>({...d,l})));});
+  deps.sort((a,b)=>a.dep-b.dep);
+  return `
+  <div class="bar">
+    <button class="iconbtn" data-act="back" aria-label="Indietro">${ic.back(22)}</button>
+    <div class="bt"><b>${s}</b><small>${ls.map(l=>l.name).join(' · ')}</small></div>
+    <button class="iconbtn" data-act="favStation" data-v="${s}" aria-pressed="${fav}" aria-label="${fav?'Rimuovi dalle stazioni salvate':'Salva stazione'}">${fav?ic.starF(22):ic.star(22)}</button>
+  </div>
+  <div class="wrap" style="gap:18px">
+    ${ls.filter(l=>l.alert).map(l=>`<button class="alert ${l.status==='stop'?'stop':''}" data-act="openLine" data-id="${l.id}">${ic.alert(20)}<span class="grow"><b>${l.name}: ${l.alert.t.toLowerCase()}</b><p>${l.alert.d}</p></span></button>`).join('')}
+    <section class="sec">
+      <div class="sec-h"><h2>Prossime partenze</h2><span class="small muted">${S.offline?'programmate':'agg. '+hm(new Date())}</span></div>
+      <div class="card list">${deps.slice(0,8).map(d=>`
+        <div class="dep"><span class="tm num">${hm(new Date(+d.dep+d.delay*60000))}<small>${S.offline||!d.rt?'programmato':d.delay?`+${d.delay} min`:'in orario'}</small></span>
+          <span class="to">per ${d.dest}<small>${d.l.name}</small></span>
+          ${d.rt&&!S.offline?`<span class="chip ${d.delay?'warn':'ok'} rt"><i></i>${inMin(new Date(+d.dep+d.delay*60000))}</span>`:`<span class="small muted">${inMin(d.dep)}</span>`}</div>`).join('')}</div>
+      <div class="legend"><span><b style="color:var(--ok)">●</b> tempo reale</span><span>senza pallino: orario programmato</span></div>
+    </section>
+    <section class="sec"><span class="label">In stazione <span class="ex">es.</span></span>
+      <div class="card list">
+        <div class="li">${ic.lift(20)}<span class="grow"><span class="t" style="display:block">Ascensore verso i binari</span><span class="s">Funzionante · verificato oggi</span></span></div>
+        <div class="li">${ic.ticket(20)}<span class="grow"><span class="t" style="display:block">Biglietteria</span><span class="s">Aperta 6:00 – 20:00</span></span></div>
+      </div>
+    </section>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <button class="btn primary" data-act="fromHere" data-v="${s}">Parti da qui</button>
+      <button class="btn ghost" data-act="toHere" data-v="${s}">Arriva qui</button>
+    </div>
+  </div>`;
+};
+
+V.profilo = () => `
+  <section class="hero short">
+    <div class="top">${LOGO_W}</div>
+    <h1 style="font-size:2.125rem">Profilo</h1>
+  </section>
+  <div class="wrap">
+    ${S.guest?`<div class="card pad" style="display:flex;flex-direction:column;gap:14px">
+      <div class="row"><span class="avatar">${ic.user(26)}</span><span class="grow"><b>Stai usando l'app senza account</b><br><span class="small muted">Puoi cercare, comprare e viaggiare lo stesso.</span></span></div>
+      <p class="small" style="margin:0">Con un account ritrovi biglietti e abbonamenti se cambi telefono.</p>
+      <button class="btn dark" data-act="login">Accedi o registrati</button>
+    </div>`:`<div class="card pad row"><span class="avatar">${ic.user(26)}</span><span class="grow"><b>Account collegato</b><br><span class="small muted">+39 ••• ••• 4821</span></span><span class="chip ok"><i></i>Sincronizzato</span></div>`}
+    <section class="sec"><span class="label">Notifiche</span><div class="card">
+      <label class="tg">${ic.alert(20)}<span class="grow"><b>Avvisi sulle mie linee</b><br><span class="small muted">Ritardi, scioperi, lavori</span></span><input type="checkbox" id="n-line" data-act="notif" data-k="line" ${S.notif.line?'checked':''}></label>
+      <label class="tg">${ic.clock(20)}<span class="grow"><b>Biglietto in scadenza</b><br><span class="small muted">10 minuti prima</span></span><input type="checkbox" id="n-exp" data-act="notif" data-k="exp" ${S.notif.exp?'checked':''}></label>
+      <label class="tg">${ic.bell(20)}<span class="grow"><b>Novità e offerte</b><br><span class="small muted">Spento finché non lo attivi tu</span></span><input type="checkbox" id="n-promo" data-act="notif" data-k="promo" ${S.notif.promo?'checked':''}></label>
+    </div></section>
+    <section class="sec"><span class="label">Accessibilità e aspetto</span><div class="card">
+      <label class="tg">${ic.text(20)}<span class="grow"><b>Testo più grande</b></span><input type="checkbox" id="a-big" data-act="sim" data-k="big" ${S.big?'checked':''}></label>
+      <label class="tg">${ic.eye(20)}<span class="grow"><b>Riduci animazioni</b></span><input type="checkbox" id="a-calm" data-act="sim" data-k="calm" ${S.calm?'checked':''}></label>
+      <label class="tg">${ic.sun(20)}<span class="grow"><b>Gradient del brand</b><br><span class="small muted">Prova colori: spento = rosso pieno</span></span><input type="checkbox" id="a-grad" data-act="sim" data-k="grad" ${document.documentElement.dataset.fill==='flat'?'':'checked'}></label>
+      <label class="tg">${ic.sun(20)}<span class="grow"><b>Tema scuro</b></span><input type="checkbox" id="a-dark" data-act="sim" data-k="dark" ${isDark()?'checked':''}></label>
+      <button class="tg" data-act="lang" style="width:100%">${ic.globe(20)}<span class="grow"><b>Lingua · Language</b></span><span class="muted">${S.lang||'Italiano'}</span>${ic.chev(18)}</button>
+    </div></section>
+    <section class="sec"><span class="label">Aiuto</span><div class="card list">
+      <button class="li" data-act="support">${ic.help(20)}<span class="grow t">Assistenza clienti</span>${ic.chev(18)}</button>
+      <button class="li" data-act="a11y">${ic.eye(20)}<span class="grow t">Dichiarazione di accessibilità</span>${ic.chev(18)}</button>
+      <button class="li" data-act="news">${ic.info(20)}<span class="grow t">Novità di questa versione</span>${ic.chev(18)}</button>
+      <button class="li" data-act="soon">${ic.shield(20)}<span class="grow t">Privacy e condizioni</span>${ic.chev(18)}</button>
+    </div></section>
+    <section class="sec"><span class="label">Prototipo</span><div class="card">
+      <label class="tg">${ic.wifi(20)}<span class="grow"><b>Simula senza rete</b></span><input type="checkbox" id="p-off" data-act="sim" data-k="offline" ${S.offline?'checked':''}></label>
+      <label class="tg">${ic.card(20)}<span class="grow"><b>Simula pagamento rifiutato</b></span><input type="checkbox" id="p-fail" data-act="sim" data-k="fail" ${S.fail?'checked':''}></label>
+    </div></section>
+    ${S.guest?'':`<button class="btn text" data-act="logout">${ic.out(20)} Esci dall'account</button>`}
+    <p class="small muted" style="margin:0;text-align:center">GO EAV · prototipo di redesign · versione 0.9</p>
+  </div>`;
+
+V.accesso = () => `
+  <div class="bar">
+    <button class="iconbtn" data-act="back" aria-label="Chiudi">${ic.close(22)}</button>
+    <div class="bt"><b>${S.otp?'Inserisci il codice':S.reg?'Crea il tuo account':'Accedi'}</b></div>
+  </div>
+  <div class="wrap" style="gap:20px">
+    <div style="color:var(--red)">${LOGO_C}</div>
+    ${!S.otp?`
+      <p style="margin:0">${S.reg?'Ti bastano un numero o un\'email: ti mandiamo un codice. Nessuna password da ricordare.':'Ti mandiamo un codice. Non serve una password.'}</p>
+      ${S.reg?`<div class="field"><label class="label" for="acc-name">Nome <span style="text-transform:none;letter-spacing:0">(facoltativo)</span></label><input id="acc-name" type="text" autocomplete="given-name"></div>`:''}
+      <div class="field"><label class="label" for="acc-phone">Numero di cellulare</label><input id="acc-phone" type="tel" inputmode="tel" value="+39 " autocomplete="tel"></div>
+      ${S.reg?`<label class="check"><input type="checkbox" id="acc-terms" checked><span>Accetto le condizioni d'uso e ho letto l'informativa privacy</span></label><label class="check"><input type="checkbox" id="acc-mkt"><span>Voglio ricevere novità e offerte (facoltativo)</span></label>`:''}
+      <button class="btn primary" data-act="sendOtp">${S.reg?'Crea account e invia il codice':'Invia il codice'}</button>
+      <div class="row small muted" style="gap:8px"><span class="grow" style="height:1px;background:var(--line)"></span>oppure<span class="grow" style="height:1px;background:var(--line)"></span></div>
+      <button class="btn ghost" data-act="sendOtp" data-v="mail">${ic.mail(20)} Continua con l'email</button>
+      <button class="btn text" data-act="regSwitch">${S.reg?'Hai già un account? Accedi':'Non hai un account? Registrati'}</button>
+      <button class="btn text" data-act="skipIntro" style="color:var(--ink-2)">Continua senza account</button>`
+    :`
+      <p style="margin:0">Abbiamo inviato un SMS con 6 cifre. Scrivile qui sotto.</p>
+      <div class="otp">${[0,1,2,3,4,5].map(i=>`<input id="otp-${i}" inputmode="numeric" maxlength="1" aria-label="Cifra ${i+1}" data-otp="${i}">`).join('')}</div>
+      <button class="btn primary" data-act="verify">Conferma</button>
+      <div class="card pad" style="display:flex;flex-direction:column;gap:6px">
+        <b>Il codice non arriva?</b>
+        <span class="small muted">Può servire fino a un minuto. <span data-resend>Puoi chiederne un altro tra <span class="num">30</span> s.</span></span>
+        <button class="link" data-act="sendOtp" data-v="mail" style="align-self:flex-start;margin-top:4px">Ricevilo via email</button>
+      </div>`}
+  </div>`;
+
+const TRAIN=`<svg class="trainsvg" viewBox="0 0 300 64" aria-hidden="true"><g>
+<rect x="2" y="8" width="136" height="44" rx="8" fill="#fff"/><rect x="142" y="8" width="118" height="44" rx="8" fill="#fff"/>
+<path d="M260 8h6c18 0 30 14 32 30v6a8 8 0 0 1-8 8h-30z" fill="#fff"/>
+<rect x="2" y="38" width="296" height="5" fill="#7E7E74"/>
+<g fill="#1B1B18" opacity=".85"><rect x="12" y="16" width="22" height="14" rx="3"/><rect x="40" y="16" width="22" height="14" rx="3"/><rect x="76" y="16" width="22" height="14" rx="3"/><rect x="104" y="16" width="22" height="14" rx="3"/><rect x="152" y="16" width="22" height="14" rx="3"/><rect x="180" y="16" width="22" height="14" rx="3"/><rect x="214" y="16" width="22" height="14" rx="3"/><path d="M262 16h6c10 0 18 6 21 14h-27z"/></g>
+<rect x="66" y="14" width="6" height="24" rx="1.5" fill="#BE0733"/><rect x="240" y="14" width="6" height="24" rx="1.5" fill="#BE0733"/>
+<g fill="#1B1B18"><circle cx="24" cy="56" r="6"/><circle cx="116" cy="56" r="6"/><circle cx="164" cy="56" r="6"/><circle cx="270" cy="56" r="6"/></g>
+<circle cx="292" cy="44" r="2.5" fill="#FFE08A"/></g></svg>`;
+const trackHTML=()=>`<div class="track"><div class="trail"></div>${TRAIN}<div class="rail"></div><div class="sleepers"></div></div>`;
+V.splash = () => `<div class="intro splash" data-act="skipSplash" role="button" aria-label="Apri GO EAV">
+  ${LOGO_W}${trackHTML()}<span class="hint">Tocca per continuare</span></div>`;
+V.benvenuto = () => `<div class="intro welcome">
+  <div class="top">${LOGO_W}
+    <h1>Tutta la rete EAV in tasca.</h1>
+    <ul class="pts"><li><span>${ic.clock(16)}</span>Treni in tempo reale e avvisi della tua linea</li><li><span>${ic.ticket(16)}</span>Biglietto in due tocchi, anche senza rete</li><li><span>${ic.star(16)}</span>I tuoi percorsi sempre in home</li></ul>
+    ${trackHTML()}
+  </div>
+  <div class="bottom">
+    <button class="btn primary" data-act="introLogin">Accedi</button>
+    <button class="btn ghost" data-act="introReg">Registrati</button>
+    <button class="btn text" data-act="skipIntro">Continua senza account</button>
+    <p>Puoi cercare, comprare e viaggiare anche senza account.</p>
+  </div></div>`;
+
+/* ---------- Render ---------- */
+const TABS=[['viaggia','Viaggia','travel'],['linee','Linee','lines'],['biglietti','Biglietti','ticket'],['profilo','Profilo','user']];
+const $=s=>document.querySelector(s);
+function isDark(){ const a=document.documentElement.dataset.theme; return a?a==='dark':matchMedia('(prefers-color-scheme: dark)').matches; }
+function render(nav){
+  const scr=$('#screen'); const c=cur();
+  scr.innerHTML=V[c.r]();
+  if(nav){ scr.scrollTop=0; scr.classList.remove('screen-in'); void scr.offsetWidth; scr.classList.add('screen-in'); }
+  $('#tabbar').innerHTML=TABS.map(([k,n,i])=>`<button class="tab" data-act="tab" data-v="${k}" ${S.tab===k?'aria-current="page"':''}>${ic[i](24)}${n}${k==='biglietti'&&S.tickets.some(t=>t.state!=='used')?`<span class="dot">${S.tickets.filter(t=>t.state!=='used').length}</span>`:''}</button>`).join('');
+  $('#tabbar').hidden = S.tab==='intro' || ['pagamento','accesso'].includes(c.r);
+  const off=$('#offline'); off.hidden=!S.offline;
+  off.innerHTML=`${ic.wifi(16)}<span>Sei offline. Orari programmati salvati alle ${hm(now0)}. I biglietti funzionano lo stesso.</span>`;
+  const redTop = !S.offline && ['viaggia','risultati','biglietti','linee','profilo','splash','benvenuto'].includes(c.r);
+  const lc = c.r==='linea'?L(c.id).color:null;
+  $('#sb').style.setProperty('--sb', S.offline?'var(--stop)':lc||(redTop?'var(--sb-red)':'var(--surface)'));
+  $('#sb').style.setProperty('--sb-ink', S.offline||lc||redTop?'#fff':'var(--ink)');
+  if(S.offline) $('#sb').style.setProperty('--sb-ink','var(--bg)');
+  drawQR(); renderLayer(); syncPanel();
+  const qi=$('#q-station')||null; if(qi&&nav) setTimeout(()=>qi.focus(),50);
+}
+function renderLayer(){
+  const lay=$('#layer'); let h='';
+  if(S.sheet) h+=`<div class="scrim" data-act="closeSheet"><div class="sheet" role="dialog" aria-modal="true" onclick="event.stopPropagation()"><div class="grab"></div>${S.sheet}</div></div>`;
+  if(S.toast) h+=`<div class="toast" role="status">${S.toast}</div>`;
+  lay.innerHTML=h;
+}
+const SOLVES={
+  splash:[['E1','Identità EAV unica fin dall\'apertura'],['D1','Animazione breve, saltabile, rispetta "riduci animazioni"']],
+  benvenuto:[['A1','Accedi e registrati sono offerti, ma non obbligatori'],['C5','Promessa dell\'app in tre punti, poi subito il viaggio']],
+  viaggia:[['C5','Un solo ingresso al viaggio: da A a B subito in home'],['C6','Nessuna città da scegliere, la rete è una'],['B3','Percorsi salvati vivi, con il prossimo treno'],['C3','Stato delle tue linee in home'],['B2','Biglietto pronto in primo piano'],['E4','L\'informazione in alto, nessuno spazio vuoto']],
+  cerca:[['A2','Ricerca tollerante: accenti, abbreviazioni, alias, errori, linee'],['C6','Stazioni di tutta la rete'],['D4','Posizione spiegata, con alternativa'],['E5','Nomi al posto dei codici']],
+  risultati:[['A4','Tempo reale distinto dal programmato'],['C1','Linea e direzione su ogni corsa'],['C3','Stato del servizio sulla corsa'],['C4','Orario feriale o festivo dichiarato'],['B3','Stella per salvare il percorso']],
+  corsa:[['C1','Direzione, fermate e cambi in un diagramma lineare'],['A4','Posizione del treno e ultimo dato'],['C3','Avviso della linea dentro la corsa'],['F2','Prezzo e regole prima di comprare']],
+  riepilogo:[['C7','Si compra per tratta, non per azienda'],['A3','Validità e attivazione in parole'],['B4','Più passeggeri in un acquisto'],['F2','Eccezioni di pagamento dette prima'],['A1','Acquisto senza account']],
+  pagamento:[['B1','Stato "in verifica", passi visibili, recupero e nessun doppio addebito']],
+  biglietto:[['A3','Stato, tempo rimasto e barra di validità'],['A5','QR grande, banda anti-screenshot, codice per il personale'],['B2','Funziona senza rete']],
+  biglietti:[['A3','Biglietti per stato: attivi, da usare, scaduti'],['F4','"Biglietti", non "I miei titoli"'],['C7','Catalogo per bisogno']],
+  linee:[['C2','Esplorare la rete per linea'],['C3','Stato di ogni linea a colpo d\'occhio'],['E2','Colore semantico separato dal rosso EAV']],
+  linea:[['C3','Avviso strutturato con data di pubblicazione'],['C2','Tutte le fermate della linea'],['C3','Iscrizione agli avvisi della linea']],
+  stazione:[['C1','Partenze con destinazione e linea, non codici'],['A4','Tempo reale o programmato su ogni riga'],['D3','Accessibilità della stazione'],['E5','Nomi riconoscibili']],
+  profilo:[['A1','Uso completo senza account'],['E6','"Esci" non è più l\'azione principale'],['D1','Testo grande, riduci animazioni, tema, dichiarazione'],['D2','Lingua'],['E1','Chi gestisce l\'assistenza, detto chiaro'],['F1','Note di versione leggibili']],
+  accesso:[['A1','Codice via SMS o email, nuovo invio, uscita senza account']],
+};
+function syncPanel(){
+  const j=$('#jump'); if(!j) return;
+  const so=$('#solves'); if(so) so.innerHTML=(SOLVES[cur().r]||[]).map(([c,t])=>`<li><b>${c}</b><span>${t}</span></li>`).join('')+(S.offline?'<li><b>B2</b><span>Senza rete: orari salvati, biglietto disponibile, acquisto bloccato con spiegazione</span></li>':'');
+  const items=[['Intro animata','splash'],['Benvenuto','benvenuto'],['Viaggia','viaggia'],['Ricerca stazione','cerca'],['Risultati','risultati'],['Dettaglio corsa','corsa'],['Riepilogo','riepilogo'],['Pagamento','pagamento'],['Biglietto attivo','bigliettoA'],['Biglietti','biglietti'],['Linee','linee'],['Linea con avviso','linea'],['Stazione','stazione'],['Profilo','profilo'],['Accesso con SMS','accesso']];
+  if(!j.dataset.done){ j.innerHTML=items.map(([n,k])=>`<button data-jump="${k}">${n}</button>`).join(''); j.dataset.done=1; }
+  $('#sim-off').checked=S.offline; $('#sim-fail').checked=S.fail; $('#sim-big').checked=S.big; $('#sim-dark').checked=isDark(); $('#sim-grad').checked=document.documentElement.dataset.fill!=='flat';
+}
+function jump(k){
+  S.sheet=null;
+  const set=(t,stack)=>{S.tab=t;S.stack[t]=stack;};
+  if(['cerca','risultati','corsa','riepilogo','pagamento'].includes(k)){ if(!S.from)S.from='Torregaveta'; if(!S.to)S.to='Montesanto'; }
+  switch(k){
+    case 'splash': set('intro',[{r:'splash'}]); render(true); armSplash(); return;
+    case 'benvenuto': set('intro',[{r:'benvenuto'}]); break;
+    case 'viaggia': set('viaggia',[{r:'viaggia'}]);break;
+    case 'cerca': S.pickFor='to';S.stationQuery='';set('viaggia',[{r:'viaggia'},{r:'cerca'}]);break;
+    case 'risultati': set('viaggia',[{r:'viaggia'},{r:'risultati'}]);break;
+    case 'corsa': set('viaggia',[{r:'viaggia'},{r:'risultati'},{r:'corsa',i:0}]);break;
+    case 'riepilogo': set('viaggia',[{r:'viaggia'},{r:'risultati'},{r:'corsa',i:0},{r:'riepilogo',i:0}]);break;
+    case 'pagamento': set('viaggia',[{r:'viaggia'},{r:'risultati'},{r:'corsa',i:0},{r:'riepilogo',i:0},{r:'pagamento'}]);render(true);startPay();return;
+    case 'bigliettoA': { let t=S.tickets.find(x=>x.state==='active'); if(!t){t=S.tickets.find(x=>x.state==='todo')||newTicket(); t.state='active'; t.activated=new Date(Date.now()-14*60000);} set('biglietti',[{r:'biglietti'},{r:'biglietto',id:t.id}]);break;}
+    case 'biglietti': set('biglietti',[{r:'biglietti'}]);break;
+    case 'linee': set('linee',[{r:'linee'}]);break;
+    case 'linea': set('linee',[{r:'linee'},{r:'linea',id:'sorrento'}]);break;
+    case 'stazione': set('linee',[{r:'linee'},{r:'stazione',v:'Pozzuoli'}]);break;
+    case 'profilo': set('profilo',[{r:'profilo'}]);break;
+    case 'accesso': S.otp=false; set('profilo',[{r:'profilo'},{r:'accesso'}]);break;
+  }
+  render(true);
+}
+function newTicket(){ const t={id:'T-'+(48214+S.tickets.length),from:S.from,to:S.to,qty:S.qty,price:PRICE,bought:new Date(),state:'todo'}; S.tickets.unshift(t); return t; }
+function startPay(){
+  S.payStep=0; render();
+  const tick=()=>{ const c=cur(); if(c.r!=='pagamento') return;
+    if(S.fail&&S.payStep===1){ S.payStep=-1; render(); return; }
+    S.payStep++; if(S.payStep<3){ render(); setTimeout(tick,900); }
+    else { const t=newTicket(); S.qty=1; S.tab='biglietti'; S.stack.biglietti=[{r:'biglietti'},{r:'biglietto',id:t.id}]; S.stack.viaggia=[{r:'viaggia'}]; render(true); toast('Pagamento riuscito. Il biglietto è in Biglietti.'); }
+  };
+  setTimeout(tick,1000);
+}
+
+/* ---------- QR simulato (pattern deterministico, non leggibile) ---------- */
+function drawQR(){
+  document.querySelectorAll('canvas[data-qr]').forEach(cv=>{
+    const x=cv.getContext('2d'), n=29; let h=hash(cv.dataset.qr+Math.floor(Date.now()/30000));
+    x.fillStyle='#fff'; x.fillRect(0,0,n,n); x.fillStyle='#111';
+    for(let i=0;i<n;i++)for(let j=0;j<n;j++){ h=(h*1103515245+12345)>>>0; if((h>>16)&1) x.fillRect(i,j,1,1); }
+    const f=(a,b)=>{x.fillStyle='#fff';x.fillRect(a-1,b-1,9,9);x.fillStyle='#111';x.fillRect(a,b,7,7);x.fillStyle='#fff';x.fillRect(a+1,b+1,5,5);x.fillStyle='#111';x.fillRect(a+2,b+2,3,3);};
+    f(0,0);f(n-7,0);f(0,n-7);
+  });
+}
+
+/* ---------- Eventi ---------- */
+document.addEventListener('click',e=>{
+  const j=e.target.closest('[data-jump]'); if(j){ jump(j.dataset.jump); return; }
+  const b=e.target.closest('[data-act]'); if(!b) return;
+  const a=b.dataset.act, v=b.dataset.v;
+  if(b.tagName==='INPUT') return;
+  switch(a){
+    case 'tab': tab(v);break;
+    case 'back': back();break;
+    case 'pick': S.pickFor=b.dataset.for; S.stationQuery=''; go('cerca');break;
+    case 'setStation': S[S.pickFor]=v; S.recent=[v,...S.recent.filter(x=>x!==v)].slice(0,4); back(); if(S.pickFor==='from'&&!S.to){S.pickFor='to';go('cerca');} break;
+    case 'locate': sheet(`<h3>Usare la tua posizione?</h3><p>Serve solo a trovare la stazione più vicina. Non la salviamo. Se preferisci, scrivi il nome della stazione.</p><button class="btn primary" data-act="locOk">Consenti posizione</button><button class="btn ghost" data-act="closeSheet">Scrivo io il nome</button>`);break;
+    case 'locOk': S.sheet=null; S[S.pickFor]='Fuorigrotta'; back(); toast('Stazione più vicina: Fuorigrotta, 350 m (simulato).');break;
+    case 'swap': [S.from,S.to]=[S.to,S.from]; render();break;
+    case 'day': S.day=+v; render();break;
+    case 'mode': S.mode=v; render();break;
+    case 'search': go('risultati');break;
+    case 'runFav': { const f=S.favs.find(x=>x.id===b.dataset.id); S.from=f.from;S.to=f.to;S.day=0;S.mode='now'; go('risultati'); break; }
+    case 'toggleFav': { const i=S.favs.findIndex(f=>f.from===S.from&&f.to===S.to); if(i>=0){S.favs.splice(i,1);toast('Percorso rimosso dalla home.');} else {S.favs.push({id:'f'+Date.now(),name:'Percorso salvato',from:S.from,to:S.to});toast('Salvato. Lo trovi in home con il prossimo treno.');} render();break; }
+    case 'favHelp': sheet(`<h3>I tuoi percorsi</h3><p>Cerca una tratta e tocca la stella in alto a destra nei risultati. Il percorso compare in home con il prossimo treno e lo stato della linea.</p><button class="btn dark" data-act="closeSheet">Ho capito</button>`);break;
+    case 'openTrip': go('corsa',{i:+b.dataset.i});break;
+    case 'buy': go('riepilogo',{i:cur().i});break;
+    case 'qty': S.qty=Math.min(6,Math.max(1,S.qty+ +v)); render();break;
+    case 'pay-now': go('pagamento'); startPay();break;
+    case 'retry': startPay();break;
+    case 'openTicket': if(S.tab!=='biglietti'){S.tab='biglietti';S.stack.biglietti=[{r:'biglietti'}];} go('biglietto',{id:b.dataset.id});break;
+    case 'activate': sheet(`<h3>Attivi il biglietto?</h3><p>Da adesso hai ${VALID_MIN} minuti per viaggiare <span class="ex">es.</span> Non si può annullare.</p><button class="btn primary" data-act="doActivate" data-id="${b.dataset.id}">Sì, attiva ora</button><button class="btn ghost" data-act="closeSheet">Non ancora</button>`);break;
+    case 'doActivate': { const t=S.tickets.find(x=>x.id===b.dataset.id); t.state='active'; t.activated=new Date(); S.sheet=null; render(); toast('Biglietto attivo. Buon viaggio.'); break; }
+    case 'closeSheet': if(e.target===b||b.tagName==='BUTTON'){S.sheet=null;renderLayer();} break;
+    case 'buyRoute': S.tab='viaggia'; S.stack.viaggia=[{r:'viaggia'}]; render(true); toast('Scegli partenza e arrivo, poi tocca Cerca soluzioni.');break;
+    case 'tabLinee': tab('linee');break;
+    case 'openLine': if(S.tab!=='linee'&&cur().r==='viaggia'){S.tab='linee';S.stack.linee=[{r:'linee'}];} go('linea',{id:b.dataset.id});break;
+    case 'openStation': go('stazione',{v});break;
+    case 'favStation': { const i=S.favStations.indexOf(v); if(i>=0)S.favStations.splice(i,1); else S.favStations.push(v); render(); toast(i>=0?'Stazione rimossa.':'Stazione salvata in Linee.'); break; }
+    case 'fromHere': S.from=v; if(S.to===v)S.to=''; S.tab='viaggia'; S.stack.viaggia=[{r:'viaggia'}]; render(true); break;
+    case 'toHere': S.to=v; if(S.from===v)S.from=''; S.tab='viaggia'; S.stack.viaggia=[{r:'viaggia'}]; render(true); break;
+    case 'login': S.otp=false; S.reg=false; if(S.tab!=='profilo'){S.tab='profilo';S.stack.profilo=[{r:'profilo'}];} go('accesso');break;
+    case 'sendOtp': S.otp=true; render(); if(v==='mail') toast('Codice inviato anche via email.'); resend(); break;
+    case 'verify': S.guest=false; S.otp=false; if(S.tab==='intro'){S.tab='viaggia';render(true);} else back(); toast(S.reg?'Account creato. Benvenuta e benvenuto in GO EAV.':'Accesso fatto. I tuoi biglietti sono al sicuro.');break;
+    case 'logout': sheet(`<h3>Vuoi uscire?</h3><p>I biglietti restano salvati nel tuo account.</p><button class="btn dark" data-act="doLogout">Esci</button><button class="btn ghost" data-act="closeSheet">Annulla</button>`);break;
+    case 'doLogout': S.guest=true; S.sheet=null; render(); break;
+    case 'support': sheet(`<h3>Assistenza clienti</h3><p>L'assistenza dell'app è gestita da myCicero per conto di EAV. Scrivi indicando il codice del biglietto${S.tickets[0]?' (per esempio '+S.tickets[0].id+')':''} e l'orario del problema.</p><div class="card pad" style="background:var(--surface-2);box-shadow:none"><span class="label">Email</span><div style="font-weight:600;user-select:all">servizioclienti@mycicero.it</div></div><button class="btn dark" data-act="copyMail">Copia indirizzo</button>`);break;
+    case 'copyMail': navigator.clipboard?.writeText('servizioclienti@mycicero.it').then(()=>toast('Indirizzo copiato.'),()=>toast('Seleziona l\'indirizzo e copialo.')); break;
+    case 'ticketHelp': sheet(`<h3>Problemi con il biglietto?</h3><p>Se il pagamento è andato a buon fine ma il biglietto non compare, aspetta un minuto e riapri Biglietti. Se manca ancora, scrivi all'assistenza con l'orario del pagamento.</p><button class="btn dark" data-act="support">Contatta l'assistenza</button>`);break;
+    case 'gate': sheet(`<h3>Il tornello non legge il QR</h3><ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px"><li>Alza la luminosità al massimo.</li><li>Tieni il telefono fermo e dritto, a 10 cm dal lettore.</li><li>Se non funziona, mostra questo codice al personale di stazione:</li></ol><div class="card pad" style="background:var(--surface-2);box-shadow:none;text-align:center"><span class="label">Codice di controllo</span><div class="title num" style="font-size:1.75rem;letter-spacing:.02em">${b.dataset.id.replace('T-','')} ${String(hash(b.dataset.id)%9000+1000)}</div></div><p class="small">Il biglietto resta valido: chi controlla può verificarlo con questo codice <span class="ex">es.</span></p>`);break;
+    case 'receipt': toast(S.guest?'Senza account la ricevuta si scarica da qui. Nel prototipo non è attiva.':'Ricevuta inviata alla tua email.');break;
+    case 'notifs': sheet(`<h3>Avvisi</h3>${LINES.filter(l=>l.alert).map(l=>`<button class="alert ${l.status==='stop'?'stop':''}" data-act="openLineFromSheet" data-id="${l.id}">${ic.alert(20)}<span class="grow"><b>${l.name}</b><p>${l.alert.t}</p></span></button>`).join('')}<p class="small">Ricevi solo gli avvisi delle linee che usi. Cambia in Profilo.</p>`);break;
+    case 'openLineFromSheet': S.sheet=null; S.tab='linee'; S.stack.linee=[{r:'linee'},{r:'linea',id:b.dataset.id}]; render(true); break;
+    case 'lang': sheet(`<h3>Lingua · Language</h3>${['Italiano','English'].map(x=>`<button class="btn ${ (S.lang||'Italiano')===x?'dark':'ghost'}" data-act="setLang" data-v="${x}">${x}</button>`).join('')}<p class="small">Nomi di stazioni e avvisi restano nella lingua originale se manca la traduzione.</p>`);break;
+    case 'setLang': S.lang=v; S.sheet=null; render(); toast(v==='English'?'Language set. The prototype text stays in Italian.':'Lingua impostata.');break;
+    case 'a11y': sheet(`<h3>Accessibilità</h3><p>L'app segue le WCAG 2.2 livello AA, come richiesto dall'European Accessibility Act dal 28 giugno 2025.</p><ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px"><li>Contrasto minimo 4,5:1 per i testi</li><li>Testo ingrandibile e lettore di schermo</li><li>Stati comunicati con parole, non solo col colore</li><li>Aree tattili di almeno 44 punti</li></ul><p class="small">Hai trovato un problema? Segnalalo all'assistenza.</p>`);break;
+    case 'news': sheet(`<h3>Novità della versione 0.9</h3><ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px"><li>Cerca da una stazione all'altra direttamente in home</li><li>Orari in tempo reale distinti da quelli programmati</li><li>Avvisi della tua linea in home e sulle corse</li><li>Biglietti divisi in da usare, attivi e scaduti</li><li>Acquisto senza account</li></ul>`);break;
+    case 'skipSplash': S.stack.intro=[{r:'benvenuto'}]; render(true); break;
+    case 'introLogin': S.reg=false; S.otp=false; go('accesso'); break;
+    case 'introReg': S.reg=true; S.otp=false; go('accesso'); break;
+    case 'regSwitch': S.reg=!S.reg; render(); break;
+    case 'skipIntro': if(S.tab!=='intro'){back();break;} S.tab='viaggia'; S.stack.viaggia=[{r:'viaggia'}]; if(S.stack.profilo.length>1) S.stack.profilo=[{r:'profilo'}]; render(true); break;
+    case 'soon': toast('Nel prototipo questa sezione non è disegnata.');break;
+  }
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.sim) return setSim(t.dataset.sim,t.checked);
+  if(t.dataset.act==='sim') return setSim(t.dataset.k,t.checked);
+  if(t.dataset.act==='pay'){ S.pay=t.value; render(); }
+  if(t.dataset.act==='notif'){ S.notif[t.dataset.k]=t.checked; toast(t.checked?'Notifica attivata.':'Notifica disattivata.'); }
+  if(t.dataset.act==='notifLine'){ toast(t.checked?'Ti avviseremo per questa linea.':'Avvisi spenti per questa linea.'); }
+});
+function setSim(k,val){
+  if(k==='grad'){ if(val) delete document.documentElement.dataset.fill; else document.documentElement.dataset.fill='flat'; }
+  else if(k==='dark'){ document.documentElement.dataset.theme=val?'dark':'light'; }
+  else if(k==='big'){ S.big=val; document.documentElement.style.setProperty('--scale',val?1.18:1); }
+  else if(k==='calm'){ S.calm=val; document.documentElement.classList.toggle('calm',val); }
+  else S[k]=val;
+  render();
+}
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='q-station'){ S.stationQuery=t.value; const p=t.selectionStart; render(); const n=$('#q-station'); n.focus(); n.setSelectionRange(p,p); }
+  if(t.id==='q-line'){ S.lineQuery=t.value; const p=t.selectionStart; render(); const n=$('#q-line'); n.focus(); n.setSelectionRange(p,p); }
+  if(t.dataset.otp!==undefined && t.value){ const n=$('#otp-'+(+t.dataset.otp+1)); if(n) n.focus(); }
+});
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&S.sheet){S.sheet=null;renderLayer();} });
+function resend(){ let s=30; clearInterval(resend.t); resend.t=setInterval(()=>{ const el=document.querySelector('[data-resend]'); if(!el){clearInterval(resend.t);return;} s--; el.innerHTML=s>0?`Puoi chiederne un altro tra <span class="num">${s}</span> s.`:`<button class="link" data-act="sendOtp">Invia di nuovo l'SMS</button>`; if(s<=0)clearInterval(resend.t); },1000); }
+
+/* ---------- Orologio e aggiornamenti ---------- */
+setInterval(()=>{
+  const d=new Date(); $('#clock').textContent=hm(d);
+  document.querySelectorAll('[data-count]').forEach(el=>{const t=S.tickets.find(x=>x.id===el.dataset.count); if(t&&t.state==='active') el.textContent=countdown(t);});
+  document.querySelectorAll('[data-count2]').forEach(el=>{const t=S.tickets.find(x=>x.id===el.dataset.count2); el.textContent=countdown(t).replace('Scade tra ','');});
+  document.querySelectorAll('[data-meter]').forEach(el=>{const t=S.tickets.find(x=>x.id===el.dataset.meter); el.style.width=Math.max(0,100-(Date.now()-t.activated)/(VALID_MIN*600))+'%';});
+  document.querySelectorAll('[data-live]').forEach(el=>el.textContent=liveStr());
+  if(d.getSeconds()===0){ const a=document.activeElement; if(!a||a.tagName!=='INPUT') { const y=$('#screen').scrollTop; render(); $('#screen').scrollTop=y; } }
+},1000);
+$('#clock').textContent=hm(new Date());
+function armSplash(){ clearTimeout(armSplash.t); armSplash.t=setTimeout(()=>{ if(S.tab==='intro'&&cur().r==='splash'){S.stack.intro=[{r:'benvenuto'}];render(true);} }, S.calm||matchMedia('(prefers-reduced-motion: reduce)').matches?1200:3200); }
+render(); armSplash();
+</script>
+
+</body></html>

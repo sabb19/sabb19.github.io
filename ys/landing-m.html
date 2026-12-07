@@ -1,0 +1,30 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your Skin, landing su telefono</title><style>
+html,body{margin:0;background:#fff;}
+body{-webkit-tap-highlight-color:transparent}
+.pg{position:relative;width:100%;aspect-ratio:402/3285;overflow:hidden;container-type:inline-size}
+.pg>img.base{position:absolute;inset:0;width:100%;height:100%;display:block}
+.a{position:absolute;display:block;box-sizing:border-box}
+.hot{cursor:pointer;border-radius:999px;transition:box-shadow .25s,background .25s}
+.lnk::after{content:"";position:absolute;left:0;right:0;bottom:-6%;height:2px;background:#53E6D4;transform:scaleX(0);transform-origin:left;transition:transform .3s}
+.lnk:hover::after,.lnk:focus-visible::after{transform:scaleX(1)}
+.btn:hover,.btn:focus-visible{box-shadow:0 0 0 2px #53E6D4,0 0 24px rgba(83,230,212,.45);background:rgba(255,255,255,.08)}
+.sol{background-size:100% 100%;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s;cursor:pointer}
+.sol:hover,.sol:focus-visible{transform:scale(1.035);box-shadow:0 0 0 2px #53E6D4,0 18px 50px rgba(10,0,20,.6)}
+.su{background-size:100% 100%;transition:transform .35s cubic-bezier(.2,.8,.2,1);-webkit-mask-image:radial-gradient(closest-side,#000 75%,transparent);mask-image:radial-gradient(closest-side,#000 75%,transparent)}
+.col:hover .su{transform:translateY(-6%)}
+
+.lnk::after{background:#000;height:1.5px;bottom:-2px}
+.btn.nero:hover,.btn.nero:focus-visible{box-shadow:0 0 0 3px #fff,0 0 0 5px #000;background:transparent}
+.ico{border-radius:50%;cursor:pointer;transition:background .2s}.ico:hover{background:rgba(0,0,0,.07)}
+.sol:hover,.sol:focus-visible{transform:translateY(-1.2%) scale(1.02);box-shadow:0 18px 40px rgba(0,0,0,.12)}
+.piu{border-radius:50%;cursor:pointer;animation:pulse 2.4s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(0,0,0,.35)}70%,100%{box-shadow:0 0 0 14px rgba(0,0,0,0)}}
+.piu:hover{background:rgba(0,0,0,.06)}
+.ham{background:transparent;border:0;cursor:pointer;z-index:4}
+.menu{position:absolute;left:0;top:0;width:100%;transform:translateY(-102%);transition:transform .35s cubic-bezier(.2,.8,.2,1);z-index:3;box-shadow:0 20px 40px rgba(0,0,0,.15)}
+.menu img{display:block;width:100%}
+.menu.on{transform:none}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><div class="pg"><img class="base" src="../img/ys/mob.webp" alt="Landing di Your Skin su telefono"><div class="menu" aria-label="Menu"><img src="../img/ys/menu.webp" alt="Menu: Latest, Bestsellers, Discover Your Skin, Log in, Sign in, Contact us"></div><button class="a ham" style="left:6.4677%;top:0.4262%;width:14.4279%;height:1.5830%;" aria-expanded="false" aria-label="Menu"></button><a class="a btn nero hot" style="left:9.4527%;top:10.5936%;width:36.8159%;height:1.2177%;" href="#" aria-label="Shop now"></a></div><script>(function(){var h=document.querySelector('.ham'),m=document.querySelector('.menu');if(h){h.addEventListener('click',function(){var o=m.classList.toggle('on');h.setAttribute('aria-expanded',o);h.setAttribute('aria-label',o?'Chiudi il menu':'Menu')})}
+[].forEach.call(document.querySelectorAll('a[href="#"]'),function(a){a.addEventListener('click',function(e){e.preventDefault()})});})();</script></body></html>

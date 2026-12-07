@@ -1,0 +1,47 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aetheria, landing</title><style>
+html,body{margin:0;background:#1c0828;}
+body{-webkit-tap-highlight-color:transparent}
+.pg{position:relative;width:100%;aspect-ratio:1440/4985;overflow:hidden;container-type:inline-size}
+.pg>img.base{position:absolute;inset:0;width:100%;height:100%;display:block}
+.a{position:absolute;display:block;box-sizing:border-box}
+.hot{cursor:pointer;border-radius:999px;transition:box-shadow .25s,background .25s}
+.lnk::after{content:"";position:absolute;left:0;right:0;bottom:-6%;height:2px;background:#53E6D4;transform:scaleX(0);transform-origin:left;transition:transform .3s}
+.lnk:hover::after,.lnk:focus-visible::after{transform:scaleX(1)}
+.btn:hover,.btn:focus-visible{box-shadow:0 0 0 2px #53E6D4,0 0 24px rgba(83,230,212,.45);background:rgba(255,255,255,.08)}
+.sol{background-size:100% 100%;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s;cursor:pointer}
+.sol:hover,.sol:focus-visible{transform:scale(1.035);box-shadow:0 0 0 2px #53E6D4,0 18px 50px rgba(10,0,20,.6)}
+.su{background-size:100% 100%;transition:transform .35s cubic-bezier(.2,.8,.2,1);-webkit-mask-image:radial-gradient(closest-side,#000 75%,transparent);mask-image:radial-gradient(closest-side,#000 75%,transparent)}
+.col:hover .su{transform:translateY(-6%)}
+
+.pix-luce{background:radial-gradient(closest-side,rgba(83,230,212,.38),rgba(83,230,212,0));mix-blend-mode:screen;animation:resp 4.5s ease-in-out infinite;pointer-events:none}
+@keyframes resp{0%,100%{opacity:.15}50%{opacity:1}}
+.car-cv img{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .45s}
+.car-cv img.on{opacity:1}
+.mq{overflow:hidden;background:#030321}
+.mq .tr{display:flex;height:100%;width:max-content;animation:mq 46s linear infinite}
+.mq2 .tr{animation-direction:reverse;animation-duration:52s}
+.mq .tr img{height:100%;width:auto;display:block}
+.mq:hover .tr{animation-play-state:paused}
+@keyframes mq{to{transform:translateX(-33.3333%)}}
+.frec{background:none;border:0;cursor:pointer;border-radius:16px;transition:background .2s}
+.frec:hover,.frec:focus-visible{background:rgba(255,255,255,.12);outline:none}
+.frec:active{transform:scale(.92)}
+.nome{margin:0;text-align:center;color:#53E6D4;font:600 1.15cqw/1 Roboto,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.prezzo{transition:box-shadow .35s,background .35s;cursor:pointer}
+.prezzo:not(.ult):hover,.prezzo:not(.ult):focus-within{background:linear-gradient(180deg,rgba(138,0,230,0) 30%,rgba(138,0,230,.55));box-shadow:0 0 0 2px rgba(83,230,212,.7)}
+.prezzo.ult:hover,.prezzo.ult:focus-within{box-shadow:0 0 0 2px #53E6D4,0 0 40px rgba(138,0,230,.6)}
+.piat i{position:absolute;left:4.5%;top:88%;height:4%;width:25%;background:#53E6D4;border-radius:3px;opacity:0;transition:width .35s,opacity .35s}
+.piat:hover i,.piat:focus-visible i{opacity:1;width:80%}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><div class="pg"><img class="base" src="../img/ae/home.webp" alt="Landing di Aetheria"><div class="a car-cv" style="left:0.0000%;top:59.0772%;width:100.0000%;height:8.7061%;"><img class="cv on" data-k="gameboy" src="../img/ae/cv-gameboy.webp" alt=""><img class="cv" data-k="ps1" src="../img/ae/cv-ps1.webp" alt=""><img class="cv" data-k="ps2" src="../img/ae/cv-ps2.webp" alt=""><img class="cv" data-k="dreamcast" src="../img/ae/cv-dreamcast.webp" alt=""></div><div class="a mq mq1" style="left:0.0000%;top:51.8756%;width:100.0000%;height:3.1294%;" aria-hidden="true"><div class="tr"></div></div><div class="a mq mq2" style="left:0.0000%;top:55.5868%;width:100.0000%;height:3.1294%;" aria-hidden="true"><div class="tr"></div></div><button class="a frec" style="left:34.5139%;top:63.1896%;width:4.8611%;height:2.0060%;" data-d="-1" aria-label="Console precedente"></button><button class="a frec" style="left:60.4861%;top:63.1896%;width:4.8611%;height:2.0060%;" data-d="1" aria-label="Console successiva"></button></div><script>
+(function(){var K=['gameboy','ps1','ps2','dreamcast'],N=['Game Boy','PlayStation','PlayStation 2','Dreamcast'],i=0;
+var imgs=[].slice.call(document.querySelectorAll('.car-cv img')),nome={};
+function righe(k){[1,2].forEach(function(r){var tr=document.querySelector('.mq'+r+' .tr'),s='../img/ae/r-'+k+'-'+r+'.webp';tr.innerHTML='<img src="'+s+'" alt=""><img src="'+s+'" alt=""><img src="'+s+'" alt="">';});}
+function vai(n){i=(n+K.length)%K.length;imgs.forEach(function(im,j){im.classList.toggle('on',j===i)});righe(K[i]);nome.textContent=N[i];}
+[].forEach.call(document.querySelectorAll('.frec'),function(b){b.addEventListener('click',function(){vai(i+ +b.dataset.d)})});
+K.forEach(function(k){[1,2].forEach(function(r){new Image().src='../img/ae/r-'+k+'-'+r+'.webp'})});
+vai(0);
+[].forEach.call(document.querySelectorAll('a[href="#"]'),function(a){a.addEventListener('click',function(e){e.preventDefault()})});
+})();
+</script></body></html>

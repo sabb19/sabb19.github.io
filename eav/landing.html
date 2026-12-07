@@ -1,0 +1,844 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style id="v45-x">html,body{overflow-x:hidden!important;overscroll-behavior-x:none;max-width:100%}</style></head><body>
+<title>EAV, il nuovo sito</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: banda di marca a tutta larghezza, contenuto in un contenitore da 1280px; card bianche che si sovrappongono alla banda. Token dal design system GO EAV. */
+:root{
+  --bg:#F2F1EE;--surface:#FFFFFF;--surface-2:#E9E8E4;--ink:#1B1B18;--ink-2:#55554D;--line:#D9D8D2;
+  --link:#A10529;--link-h:#7C0424;
+  --ok:#17703F;--ok-bg:#E3F2E8;--warn:#7A4E00;--warn-bg:#FCEFD2;--stop:#F2F1EC;--stop-bg:#1B1B18;--plain-bg:#E9E8E4;
+  --foot:#1B1B18;--foot-ink:#F2F1EC;--foot-ink-2:#B3B2A9;
+  --shadow:0 1px 2px rgba(27,27,24,.06),0 6px 20px rgba(27,27,24,.07);
+  --l-cu:#0F6E8C;--l-cf:#5B6B1E;--l-so:#B0451A;--l-sc:#7A3E8E;--l-ba:#2C5AA0;--l-sa:#8A6D00;--l-al:#4E4E46;
+  --f-disp:"Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;--f-body:Barlow,"Segoe UI",system-ui,sans-serif;
+  --wrap:1280px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#121210;--surface:#1E1D1A;--surface-2:#2A2925;--ink:#F2F1EC;--ink-2:#B3B2A9;--line:#3A3934;
+  --link:#FF8DA3;--link-h:#FFB3C2;
+  --ok:#6FD39A;--ok-bg:#16301F;--warn:#F3C46B;--warn-bg:#352A12;--stop:#F2F1EC;--stop-bg:#3A3934;--plain-bg:#2A2925;
+  --foot:#0A0A09;--foot-ink:#F2F1EC;--foot-ink-2:#B3B2A9;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121210;--surface:#1E1D1A;--surface-2:#2A2925;--ink:#F2F1EC;--ink-2:#B3B2A9;--line:#3A3934;
+  --link:#FF8DA3;--link-h:#FFB3C2;
+  --ok:#6FD39A;--ok-bg:#16301F;--warn:#F3C46B;--warn-bg:#352A12;--stop:#F2F1EC;--stop-bg:#3A3934;--plain-bg:#2A2925;
+  --foot:#0A0A09;--foot-ink:#F2F1EC;--foot-ink-2:#B3B2A9;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--f-body);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:#B00631}
+a{color:var(--link)}a:hover{color:var(--link-h)}
+:focus-visible{outline:3px solid #FF8DA3;outline-offset:2px;border-radius:6px}
+h1,h2,h3{font-family:var(--f-disp);text-wrap:balance;margin:0}
+p{margin:0}
+.wrap{max-width:var(--wrap);margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+@media (min-width:760px){.wrap{padding-left:max(32px,env(safe-area-inset-left,0px));padding-right:max(32px,env(safe-area-inset-right,0px))}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* brand */
+.grad{background:radial-gradient(120% 70% at 100% 0%,rgba(255,104,132,.38),rgba(255,104,132,0) 60%),linear-gradient(165deg,#C8093A 0%,#B00631 45%,#7C0424 100%);color:#fff}
+.grad a{color:#fff}
+.card{background:var(--surface);border-radius:20px;box-shadow:var(--shadow)}
+.lbl{font:600 11px/1.3 var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.disp{font-family:var(--f-disp);font-weight:800;letter-spacing:-.03em}
+.h2{font:700 clamp(20px,2.2vw,26px)/1.15 var(--f-disp);letter-spacing:-.02em}
+.h3{font:700 18px/1.25 var(--f-disp);letter-spacing:-.015em}
+.muted{color:var(--ink-2)}
+.small{font-size:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;font:700 12px/1 var(--f-body);padding:5px 9px;border-radius:999px;white-space:nowrap}
+.chip i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.ok{background:var(--ok-bg);color:var(--ok)}.warn{background:var(--warn-bg);color:var(--warn)}.stop{background:var(--stop-bg);color:var(--stop)}.plain{background:var(--plain-bg);color:var(--ink)}
+.badge{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 6px;border-radius:7px;color:#fff;font:700 11px var(--f-disp);flex:none}
+.bp{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 24px;border-radius:14px;border:0;background:linear-gradient(135deg,#C8093A,#9A0529);color:#fff!important;font:700 16px var(--f-body);text-decoration:none;cursor:pointer}
+.bp:hover{background:linear-gradient(135deg,#B00631,#7C0424)}
+.bs{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink)!important;font:700 15px var(--f-body);text-decoration:none;cursor:pointer}
+.bs:hover{border-color:var(--ink-2)}
+.bg{background:rgba(255,255,255,.16);border-color:transparent;color:#fff!important}
+.bg:hover{background:rgba(255,255,255,.26);border-color:transparent}
+.row{display:flex;align-items:center;gap:14px;padding:14px 20px;border-top:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.row:first-child{border-top:0}
+a.row:hover{background:var(--surface-2);color:var(--ink)}
+.row .grow{flex:1;min-width:0}
+.alert{display:flex;gap:14px;align-items:center;padding:16px 20px;border-radius:16px;background:var(--warn-bg);color:var(--ink);text-decoration:none}
+.alert:hover{color:var(--ink)}
+.alert svg{flex:none;stroke:var(--warn)}
+.stack{display:flex;flex-direction:column;gap:16px}
+.grid2{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.grid3{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.side{display:grid;gap:32px;align-items:start;grid-template-columns:minmax(0,1fr)}
+@media (min-width:1000px){.side{grid-template-columns:minmax(0,1fr) 360px}}
+.tile{padding:22px;display:flex;flex-direction:column;gap:8px;text-decoration:none;color:var(--ink)}
+a.tile:hover{color:var(--ink);transform:translateY(-2px)}
+.tile{transition:transform .15s}
+.seg{display:inline-flex;padding:4px;border-radius:14px;background:var(--surface-2);font-weight:600;font-size:15px;max-width:100%;overflow-x:auto}
+.seg button{border:0;background:transparent;color:var(--ink-2);font:inherit;padding:10px 18px;border-radius:10px;cursor:pointer;white-space:nowrap;min-height:44px}
+.seg button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.fld{display:flex;flex-direction:column;gap:2px;padding:10px 16px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);min-width:0}
+.fld:focus-within{border-color:var(--ink-2)}
+.fld label{font:600 11px var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.fld input,.fld select{border:0;background:transparent;color:var(--ink);font:700 19px var(--f-disp);letter-spacing:-.02em;padding:0;width:100%;outline:none}
+.fld select{font:600 17px var(--f-body);letter-spacing:0}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{text-align:left;font:600 11px var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);padding:12px 20px;white-space:nowrap}
+td{padding:14px 20px;border-top:1px solid var(--line);vertical-align:middle}
+.time{font:700 20px var(--f-disp);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:50}
+.util{display:none;border-bottom:1px solid rgba(255,255,255,.18);font-size:13px}
+.util .wrap{display:flex;justify-content:flex-end;gap:24px;height:36px;align-items:center}
+@media (min-width:1000px){.util{display:block}}
+.hdr .wrap{display:flex;align-items:center;gap:24px;height:72px}
+.logo{display:block;flex:none}
+.logo img{height:34px;width:auto;display:block}
+@media (min-width:1000px){.logo img{height:42px}.hdr .wrap{height:80px;gap:40px}}
+.nav{display:none;gap:4px;align-self:stretch}
+.nav a,.nav button{display:flex;align-items:center;gap:6px;padding:0 14px;color:#fff;text-decoration:none;font:600 16px var(--f-body);background:none;border:0;cursor:pointer;box-shadow:inset 0 -3px 0 transparent}
+.nav a[aria-current="page"],.nav button[aria-expanded="true"],.nav .on{box-shadow:inset 0 -3px 0 #fff}
+@media (min-width:1000px){.nav{display:flex}}
+.hsearch{display:none;margin-left:auto;align-items:center;gap:10px;height:44px;padding:0 16px;border-radius:14px;background:rgba(255,255,255,.16);width:300px}
+.hsearch input{border:0;background:transparent;color:#fff;font:16px var(--f-body);width:100%;outline:none}
+.hsearch input::placeholder{color:rgba(255,255,255,.8)}
+@media (min-width:1000px){.hsearch{display:flex}}
+.ib{width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
+.mbtns{display:flex;gap:8px;margin-left:auto}
+@media (min-width:1000px){.mbtns{display:none}}
+.mega{position:absolute;left:0;right:0;top:100%;padding-bottom:20px}
+.mega .card{display:grid;gap:32px;padding:28px 32px;grid-template-columns:repeat(4,minmax(0,1fr));border-radius:0 0 24px 24px}
+.mega ul,.drawer ul{list-style:none;margin:0;padding:0}
+.mega li a{display:flex;align-items:center;min-height:40px;padding:0 12px;margin:0 -12px;border-radius:12px;color:var(--ink);text-decoration:none}
+.mega li a:hover{background:var(--surface-2)}
+.drawer{position:fixed;inset:0;z-index:70;background:var(--bg);overflow-y:auto;padding-bottom:env(safe-area-inset-bottom,0px)}
+.drawer .head{height:72px;display:flex;align-items:center;gap:8px;padding-top:env(safe-area-inset-top,0px);box-sizing:content-box}
+.drawer .it{display:flex;align-items:center;gap:12px;min-height:60px;padding:0 16px;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;font:700 18px var(--f-disp);letter-spacing:-.015em}
+.drawer .it:first-child{border-top:0}
+.drawer .sub a{display:flex;min-height:44px;align-items:center;padding:0 16px;color:var(--ink);text-decoration:none}
+
+/* page band */
+.band{padding-block:28px 40px}
+.crumb{font-size:14px;opacity:.9}
+.band h1{font-size:clamp(32px,4.4vw,52px);line-height:1.02;font-weight:800;letter-spacing:-.03em;margin:8px 0 6px}
+.band p.lead{font-size:clamp(16px,1.6vw,19px);opacity:.92;max-width:62ch}
+.page{padding-block:32px 64px}
+
+/* home */
+.hero{position:relative;padding-block:20px 0}
+.hero-grid{display:grid;gap:28px;grid-template-columns:minmax(0,1fr);align-items:center}
+@media (min-width:1000px){.hero-grid{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:48px}}
+.hero h1{font-size:clamp(46px,8vw,104px);line-height:.92;letter-spacing:-.045em;font-weight:800}
+.hero h1 span{display:block;color:#FFD3DC}
+.hero .lead{font-size:clamp(17px,1.8vw,20px);opacity:.94;max-width:46ch;margin-top:18px}
+.since{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;background:rgba(255,255,255,.14);font-weight:600;font-size:14px;margin-bottom:20px}
+.since b{background:#fff;color:#A10529;border-radius:999px;padding:3px 9px;font:800 12px var(--f-disp)}
+.netcard{border-radius:24px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);padding:18px 18px 10px;position:relative}
+.netcard svg{width:100%;height:auto;display:block}
+.netcard .cap{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600}
+.live{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#fff;color:#17703F;font:700 12px var(--f-body)}
+.live i{width:7px;height:7px;border-radius:50%;background:#17703F;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.planner{position:relative;margin-top:36px;margin-bottom:-120px;padding:22px;display:grid;gap:16px}
+.pl-fields{display:grid;gap:10px;grid-template-columns:minmax(0,1fr);align-items:center}
+@media (min-width:760px){.pl-fields{grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr)}}
+.swap{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);display:grid;place-items:center;cursor:pointer;justify-self:center}
+.pl-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.days{display:flex;gap:8px}
+.days button{display:flex;flex-direction:column;align-items:center;justify-content:center;width:62px;height:58px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:400 12px var(--f-body);cursor:pointer}
+.days button b{font:800 19px var(--f-disp)}
+.days button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pl-row .bp{margin-left:auto;min-width:220px}
+@media (max-width:759px){.pl-row .bp{width:100%;margin-left:0}}
+.after-hero{padding-top:150px}
+.dest{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.dest a{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;min-height:240px;padding:20px;border-radius:24px;color:#fff;text-decoration:none;overflow:hidden;isolation:isolate}
+.dest a::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(90% 70% at 85% 10%,rgba(255,255,255,.28),rgba(255,255,255,0) 60%)}
+.dest a svg.deco{position:absolute;right:-10px;top:12px;width:62%;height:auto;z-index:-1;opacity:.9}
+.dest a:hover{transform:translateY(-3px)}
+@media (max-width:620px){.dest a{min-height:170px}}
+.dest a{transition:transform .15s}
+.dest .name{font:800 clamp(26px,2.6vw,32px)/1 var(--f-disp);letter-spacing:-.03em}
+.dest .meta{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:600}
+.dest .meta .badge{background:rgba(255,255,255,.22)}
+.appband{display:grid;gap:24px;align-items:center;grid-template-columns:minmax(0,1fr);padding:28px;border-radius:28px;overflow:hidden}
+@media (min-width:860px){.appband{grid-template-columns:minmax(0,1fr) 280px;padding:40px 48px}}
+.phone{justify-self:center;width:220px;border-radius:32px;background:#1B1B18;padding:10px;box-shadow:0 20px 40px rgba(0,0,0,.25);transform:rotate(-4deg)}
+.phone .scr{border-radius:24px;background:#F2F1EE;color:#1B1B18;overflow:hidden}
+.ticket{margin:10px;border-radius:16px;padding:14px;color:#fff}
+.qr{width:84px;height:84px;margin:10px auto 14px;border-radius:10px;background:#fff;display:grid;grid-template-columns:repeat(7,1fr);gap:2px;padding:7px}
+.qr i{background:#1B1B18;border-radius:1px}.qr i.o{background:transparent}
+
+/* stops */
+.stops{list-style:none;margin:0;padding:0}
+.stops li{position:relative;padding:0 0 0 30px;min-height:36px}
+.stops li::before{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:var(--surface);border:3px solid var(--lc,#B0451A);box-sizing:border-box}
+.stops li::after{content:"";position:absolute;left:9px;top:19px;bottom:-3px;width:4px;background:var(--lc,#B0451A)}
+.stops li:last-child::after{display:none}
+.stops li.gap{color:var(--ink-2)}
+.stops a{color:var(--ink);text-decoration:none}.stops a:hover{color:var(--link)}
+
+/* footer */
+footer{background:var(--foot);color:var(--foot-ink);padding-block:40px;margin-top:24px}
+footer .wrap{display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+footer a{color:var(--foot-ink)}footer a:hover{color:#fff}
+footer .lbl{color:var(--foot-ink-2)}
+footer ul{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+
+.trip{display:grid;gap:10px 20px;align-items:center;padding:18px 22px;grid-template-columns:minmax(0,1fr) auto}
+@media (min-width:860px){.trip{grid-template-columns:200px 80px minmax(0,1fr) auto}}
+.trip .time{font-size:22px}
+.trip.sel{box-shadow:0 0 0 2px var(--ink),var(--shadow)}
+.tripdet{border-top:1px solid var(--line);padding:18px 22px;display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));background:var(--surface-2);border-radius:0 0 20px 20px}
+.kv{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+@media (min-width:700px){.kv{grid-template-columns:180px minmax(0,1fr)}}
+.kv dt,.kv dd{margin:0;padding:14px 0;border-top:1px solid var(--line)}
+.kv dt{font:600 12px/1.8 var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+@media (max-width:699px){.kv dd{border-top:0;padding-top:0}}
+.kv dt:first-of-type,.kv dt:first-of-type+dd{border-top:0}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="top">
+  <div class="grad" id="hdr">
+    <div class="util"><div class="wrap"><a href="#azienda-info">Azienda</a><a href="#azienda-info">Lavora con noi</a><a href="#azienda-info">Gare e fornitori</a><a href="#azienda-info">Società trasparente</a><a href="#home" lang="en" style="font-weight:700">English</a></div></div>
+    <div class="hdr" style="position:relative">
+      <div class="wrap">
+        <a href="#home" class="logo"><img src="logo-eav-bianco.svg" alt="EAV, in viaggio dal 1889. Torna alla home"></a>
+        <nav class="nav" aria-label="Principale">
+          <button type="button" id="megaBtn" aria-expanded="false" aria-controls="mega">Viaggia <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+          <a href="#biglietti" data-nav="biglietti">Biglietti</a>
+          <a href="#aiuto" data-nav="aiuto">Aiuto</a>
+          <a href="#accessibilita" data-nav="accessibilita">Accessibilità</a>
+        </nav>
+        <form class="hsearch" role="search" data-search>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+          <label for="q" class="sr">Cerca nel sito</label>
+          <input id="q" placeholder="Stazione, linea o argomento">
+        </form>
+        <div class="mbtns">
+          <a href="#stazione" class="ib" aria-label="Cerca una stazione"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg></a>
+          <button class="ib" type="button" id="drawerBtn" aria-label="Apri il menu" aria-expanded="false" aria-controls="drawer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
+        </div>
+      </div>
+      <div class="mega wrap" id="mega" hidden>
+        <div class="card">
+          <div class="stack" style="gap:12px"><h2 class="h3">Pianifica</h2><ul><li><a href="#percorso">Da A a B</a></li><li><a href="#home" data-to="rete">Mappa della rete</a></li><li><a href="#linea">Funivia del Faito</a></li></ul></div>
+          <div class="stack" style="gap:12px"><h2 class="h3">Linee e orari</h2><ul><li><a href="#linea">Linee Vesuviane</a></li><li><a href="#stato">Linee Flegree</a></li><li><a href="#stato">Linee Suburbane</a></li><li><a href="#stato">Metro Piscinola – Aversa</a></li><li><a href="#stato">Autobus</a></li></ul></div>
+          <div class="stack" style="gap:12px"><h2 class="h3">Stato del servizio</h2><ul><li><a href="#stato">Stato delle linee</a></li><li><a href="#avviso">In caso di sciopero</a></li><li><a href="#stato">Bus sostitutivi</a></li><li><a href="#stato">Corse bus soppresse oggi</a></li></ul></div>
+          <div class="stack" style="gap:12px"><h2 class="h3">Stazioni</h2><ul><li><a href="#stazione">Cerca una stazione</a></li><li><a href="#stazione">Partenze e arrivi</a></li><li><a href="#accessibilita">Stazioni accessibili</a></li></ul>
+            <div style="padding:16px;border-radius:16px;background:var(--surface-2)"><span class="lbl">Serve aiuto adesso?</span><p class="disp" style="font-size:22px;margin-top:2px">800 211 388</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="drawer" id="drawer" hidden>
+  <div class="grad"><div class="wrap head"><img src="logo-eav-bianco.svg" alt="EAV" style="height:32px;width:auto"><button class="ib" type="button" id="drawerClose" aria-label="Chiudi il menu" style="margin-left:auto"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div></div>
+  <div class="wrap stack" style="padding-block:20px 32px">
+    <nav class="card" aria-label="Menu" style="overflow:hidden">
+      <a href="#stato" class="it"><span style="flex:1">Stato delle linee</span><span class="chip warn"><i></i>3 avvisi</span></a>
+      <a href="#percorso" class="it"><span style="flex:1">Viaggia: da A a B</span><span aria-hidden="true">›</span></a>
+      <a href="#linea" class="it"><span style="flex:1">Linee e orari</span><span aria-hidden="true">›</span></a>
+      <a href="#stazione" class="it"><span style="flex:1">Stazioni</span><span aria-hidden="true">›</span></a>
+      <a href="#biglietti" class="it"><span style="flex:1">Biglietti</span><span aria-hidden="true">›</span></a>
+      <a href="#aiuto" class="it"><span style="flex:1">Aiuto</span><span aria-hidden="true">›</span></a>
+      <a href="#accessibilita" class="it"><span style="flex:1">Accessibilità</span><span aria-hidden="true">›</span></a>
+    </nav>
+    <div class="card" style="padding:16px;display:grid;gap:12px">
+      <div><span class="lbl">Informazioni</span><p class="disp" style="font-size:22px">800 211 388</p></div>
+      <div style="border-top:1px solid var(--line);padding-top:12px"><span class="lbl">Emergenze e soccorso</span><p class="disp" style="font-size:22px">800 181 313</p></div>
+    </div>
+    <p class="small" style="display:flex;flex-wrap:wrap;gap:8px 18px"><a href="#azienda-info">Azienda</a><a href="#azienda-info">Lavora con noi</a><a href="#azienda-info">Gare</a><a href="#azienda-info">Trasparenza</a><a href="#home" lang="en">English</a></p>
+  </div>
+</div>
+
+<main id="main">
+
+<!-- HOME -->
+<section data-view="home">
+  <div class="grad hero">
+    <div class="wrap">
+      <div class="hero-grid">
+        <div>
+          <span class="since"><b>1889</b>Treni, metro, autobus e funivia in Campania</span>
+          <h1>Dove<span>andiamo?</span></h1>
+          <p class="lead">Dal Vesuvio a Sorrento, dai Campi Flegrei all'Irpinia. Orari, stato delle linee e biglietti in un solo posto.</p>
+        </div>
+        <div class="netcard" id="rete" aria-label="Mappa schematica della rete EAV">
+          <div class="cap"><span>La rete EAV</span><span class="live" style="margin-left:auto"><i></i>Servizio attivo</span></div>
+          <svg viewBox="0 0 520 380" role="img" aria-label="Schema delle linee: da Napoli partono le Vesuviane verso Sorrento, Sarno, Poggiomarino e Baiano, le Flegree verso Torregaveta e la linea per Piedimonte Matese">
+            <defs>
+              <path id="p-so" d="M250 190 L290 228 L322 266 L350 296 L392 320 L455 338"></path>
+              <path id="p-sc" d="M250 190 L318 214 L392 236 L460 246"></path>
+              <path id="p-sa" d="M250 190 L340 186 L410 196 L478 206"></path>
+              <path id="p-ba" d="M250 190 L322 150 L394 128 L468 112"></path>
+              <path id="p-cu" d="M250 190 L196 222 L140 246 L74 258"></path>
+              <path id="p-cf" d="M250 190 L186 170 L126 168 L58 186"></path>
+              <path id="p-al" d="M250 190 L240 128 L232 74 L226 22"></path>
+            </defs>
+            <g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+              <use href="#p-al" stroke="#4E4E46"></use>
+              <use href="#p-cf" stroke="#5B6B1E"></use>
+              <use href="#p-cu" stroke="#0F6E8C"></use>
+              <use href="#p-ba" stroke="#2C5AA0"></use>
+              <use href="#p-sa" stroke="#8A6D00"></use>
+              <use href="#p-sc" stroke="#7A3E8E"></use>
+              <use href="#p-so" stroke="#B0451A"></use>
+            </g>
+            <g fill="#fff" stroke-width="3">
+              <circle cx="455" cy="338" r="7" stroke="#B0451A"></circle><circle cx="350" cy="296" r="6" stroke="#B0451A"></circle><circle cx="290" cy="228" r="5" stroke="#B0451A"></circle>
+              <circle cx="460" cy="246" r="6" stroke="#7A3E8E"></circle><circle cx="478" cy="206" r="6" stroke="#8A6D00"></circle><circle cx="468" cy="112" r="6" stroke="#2C5AA0"></circle>
+              <circle cx="74" cy="258" r="6" stroke="#0F6E8C"></circle><circle cx="140" cy="246" r="5" stroke="#0F6E8C"></circle><circle cx="58" cy="186" r="6" stroke="#5B6B1E"></circle><circle cx="226" cy="22" r="6" stroke="#4E4E46"></circle>
+            </g>
+            <circle cx="250" cy="190" r="14" fill="#fff"></circle><circle cx="250" cy="190" r="6" fill="#B00631"></circle>
+            <g fill="#fff">
+              <circle r="5"><animateMotion dur="9s" repeatCount="indefinite"><mpath href="#p-so"></mpath></animateMotion></circle>
+              <circle r="5"><animateMotion dur="11s" begin="-4s" repeatCount="indefinite"><mpath href="#p-ba"></mpath></animateMotion></circle>
+              <circle r="5"><animateMotion dur="8s" begin="-2s" repeatCount="indefinite"><mpath href="#p-cu"></mpath></animateMotion></circle>
+              <circle r="5"><animateMotion dur="10s" begin="-6s" repeatCount="indefinite"><mpath href="#p-sa"></mpath></animateMotion></circle>
+              <circle r="5"><animateMotion dur="12s" begin="-3s" repeatCount="indefinite"><mpath href="#p-cf"></mpath></animateMotion></circle>
+            </g>
+            <g font-family="Barlow, system-ui, sans-serif" font-size="14" font-weight="600" fill="#fff">
+              <text x="262" y="176">Napoli</text>
+              <text x="420" y="366">Sorrento</text>
+              <text x="362" y="292">Pompei</text>
+              <text x="298" y="222">Ercolano</text>
+              <text x="420" y="272">Poggiomarino</text>
+              <text x="450" y="232">Sarno</text>
+              <text x="440" y="98">Baiano</text>
+              <text x="40" y="282">Torregaveta</text>
+              <text x="118" y="270">Pozzuoli</text>
+              <text x="26" y="212">Licola</text>
+              <text x="236" y="16" text-anchor="end">Piedimonte M.</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <form class="card planner" id="planner" style="color:var(--ink)">
+        <div class="pl-fields">
+          <div class="fld"><label for="from">Da</label><input id="from" value="Napoli Porta Nolana" autocomplete="off"></div>
+          <button type="button" class="swap" id="swap" aria-label="Inverti partenza e arrivo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"></path></svg></button>
+          <div class="fld"><label for="to">A</label><input id="to" value="Pompei Scavi" autocomplete="off"></div>
+        </div>
+        <div class="pl-row">
+          <div class="days" role="group" aria-label="Giorno">
+            <button type="button" aria-pressed="true">Oggi<b>26</b></button>
+            <button type="button" aria-pressed="false">Domani<b>27</b></button>
+            <button type="button" aria-pressed="false">mer<b>28</b></button>
+          </div>
+          <div class="seg" role="tablist" aria-label="Quando"><button type="button" role="tab" aria-selected="true">Parti adesso</button><button type="button" role="tab" aria-selected="false">Arriva entro…</button></div>
+          <button type="submit" class="bp">Cerca soluzioni</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="wrap after-hero stack" style="gap:56px;padding-bottom:64px">
+    <a href="#avviso" class="alert">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"></path><path d="M12 10v5M12 18v.5"></path></svg>
+      <span style="flex:1"><b>Sciopero generale venerdì 30 ottobre</b><br><span class="small muted">Treni e autobus. Corse garantite nelle fasce [dall'avviso ufficiale].</span></span>
+      <span class="chip warn" style="background:var(--surface)"><i></i>In programma</span>
+    </a>
+
+    <section class="side">
+      <div class="stack" style="gap:14px">
+        <div style="display:flex;align-items:baseline;gap:16px;flex-wrap:wrap"><h2 class="h2">Stato delle linee</h2><span class="small muted">aggiornato alle [hh:mm]</span><a href="#stato" style="margin-left:auto;font-weight:600">Tutte le linee</a></div>
+        <div class="card" style="overflow:hidden">
+          <a href="#stato" class="row"><span class="badge" style="background:var(--l-sa)">L6</span><span class="grow"><b>Napoli – Ottaviano – Sarno</b><br><span class="small muted">Nuovo programma di esercizio dal 26 ottobre</span></span><span class="chip warn"><i></i>Modifiche</span></a>
+          <a href="#stato" class="row"><span class="badge" style="background:var(--l-cu)">CU</span><span class="grow"><b>Cumana · Circumflegrea</b><br><span class="small muted">Ascensori di Mostra e Piave fuori servizio il 29 ottobre</span></span><span class="chip warn"><i></i>Ascensori</span></a>
+          <a href="#linea" class="row"><span class="badge" style="background:var(--l-so)">L1</span><span class="grow"><b>Napoli – Sorrento</b></span><span class="chip ok"><i></i>Regolare</span></a>
+          <a href="#stato" class="row"><span class="badge" style="background:var(--l-ba)">L8</span><span class="grow"><b>Napoli – Nola – Baiano</b></span><span class="chip ok"><i></i>Regolare</span></a>
+        </div>
+      </div>
+      <div class="stack" style="gap:14px">
+        <h2 class="h2">Partenze da</h2>
+        <a href="#stazione" class="card" style="padding:20px;display:flex;flex-direction:column;gap:12px;text-decoration:none;color:var(--ink)">
+          <span style="display:flex;align-items:center;gap:10px"><span class="badge" style="background:var(--l-so)">L1</span><b class="h3" style="flex:1">Pompei Scavi</b><span class="chip ok"><i></i>Tempo reale</span></span>
+          <span style="display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:12px"><span class="time">--:--</span><span>per Sorrento</span><span class="chip ok"><i></i>In orario</span></span>
+          <span style="display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:12px"><span class="time">--:--</span><span>per Napoli</span><span class="chip warn"><i></i>+[n] min</span></span>
+        </a>
+        <a href="#stazione" style="font-weight:600">Cerca un'altra stazione</a>
+      </div>
+    </section>
+
+    <section class="stack" style="gap:18px">
+      <div style="display:flex;align-items:baseline;gap:16px;flex-wrap:wrap"><h2 class="h2">Dove ti portiamo</h2><span class="muted">Le mete più cercate, a portata di treno</span></div>
+      <div class="dest">
+        <a href="#stazione" style="background:linear-gradient(160deg,#C9582A,#8E3512)">
+          <svg class="deco" viewBox="0 0 200 120" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><path d="M20 110V50h160v60M30 50V30h140v20M45 50v60M75 50v60M105 50v60M135 50v60M165 50v60M10 110h180"></path></svg>
+          <span class="name">Pompei</span><span class="meta"><span class="badge">L1</span>Pompei Scavi · [n] min da Napoli</span></a>
+        <a href="#linea" style="background:linear-gradient(160deg,#2F6FA8,#173F6B)">
+          <svg class="deco" viewBox="0 0 200 120" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M0 90c25-14 45-14 70 0s45 14 70 0 45-14 60-6M0 110c25-14 45-14 70 0s45 14 70 0 45-14 60-6M140 20a20 20 0 1 0 0 1"></path></svg>
+          <span class="name">Sorrento</span><span class="meta"><span class="badge">L1</span>Capolinea · [n] min da Napoli</span></a>
+        <a href="#linea" style="background:linear-gradient(160deg,#5A5A50,#2B2B26)">
+          <svg class="deco" viewBox="0 0 200 120" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><path d="M10 112L80 30l14 10 12-8 84 80z"></path><path d="M86 22c4-8 12-10 18-6" stroke-linecap="round"></path></svg>
+          <span class="name">Ercolano</span><span class="meta"><span class="badge">L1</span>Ercolano Scavi · [n] min</span></a>
+        <a href="#stato" style="background:linear-gradient(160deg,#1A86A8,#0B4E63)">
+          <svg class="deco" viewBox="0 0 200 120" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M10 100c40-30 80-30 120-10s50 10 60 0M40 70a14 14 0 1 0 28 0a14 14 0 1 0-28 0M120 50a10 10 0 1 0 20 0a10 10 0 1 0-20 0"></path></svg>
+          <span class="name">Campi Flegrei</span><span class="meta"><span class="badge">CU</span>Pozzuoli, Baia · [n] min</span></a>
+      </div>
+    </section>
+
+    <section class="grid3">
+      <a href="#biglietti" class="card tile"><span class="lbl">Biglietti</span><b class="h3">Quanto costa e dove comprare</b><span class="small muted">App GoEav, Tap&amp;Go con la carta, biglietterie</span></a>
+      <a href="#aiuto" class="card tile"><span class="lbl">Aiuto</span><b class="h3">Treno soppresso o in ritardo?</b><span class="small muted">Cosa ti spetta, rimborsi e reclami</span></a>
+      <a href="#accessibilita" class="card tile"><span class="lbl">Accessibilità</span><b class="h3">Prenota l'assistenza</b><span class="small muted">Stazioni accessibili e ascensori fuori servizio</span></a>
+    </section>
+
+    <section class="grad appband">
+      <div class="stack" style="gap:14px">
+        <span class="lbl" style="color:rgba(255,255,255,.85)">App GoEav</span>
+        <h2 class="disp" style="font-size:clamp(28px,3.4vw,42px);line-height:1.05">Il biglietto in tasca, prima di arrivare al tornello.</h2>
+        <p style="opacity:.92;max-width:52ch">Compra biglietti e abbonamenti, ricevi gli avvisi sulle tue linee e mostra il QR al controllore.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><a href="#biglietti" class="bs" style="border:0">Scopri l'app</a><a href="#biglietti" class="bs bg">Tap&amp;Go senza app</a></div>
+      </div>
+      <div class="phone" aria-hidden="true"><div class="scr">
+        <div class="ticket grad"><span style="font:600 10px var(--f-body);letter-spacing:.1em;text-transform:uppercase;opacity:.85">Corsa semplice</span><div style="font:800 17px var(--f-disp);letter-spacing:-.02em;margin-top:4px">Napoli → Pompei</div><div style="font-size:12px;opacity:.9">Valido oggi · [fascia]</div></div>
+        <div class="qr"><i></i><i></i><i></i><i class="o"></i><i></i><i></i><i></i><i></i><i class="o"></i><i></i><i></i><i></i><i class="o"></i><i></i><i></i><i></i><i></i><i class="o"></i><i></i><i></i><i></i><i class="o"></i><i></i><i class="o"></i><i></i><i class="o"></i><i></i><i class="o"></i><i></i><i></i><i></i><i class="o"></i><i></i><i></i><i></i><i></i><i class="o"></i><i></i><i class="o"></i><i></i><i class="o"></i><i></i><i></i><i></i><i></i><i class="o"></i><i></i><i></i><i></i></div>
+      </div></div>
+    </section>
+
+    <section class="stack" style="gap:14px">
+      <div style="display:flex;align-items:baseline"><h2 class="h2">Notizie</h2><a href="#home" style="margin-left:auto;font-weight:600">Tutte le notizie</a></div>
+      <div class="grid3">
+        <article class="card tile"><span class="lbl">15 ottobre 2026</span><b class="h3" style="font-size:17px">Dal 17 ottobre i nuovi orari per le Linee Vesuviane</b></article>
+        <article class="card tile"><span class="lbl">16 settembre 2026</span><b class="h3" style="font-size:17px">Nuovi treni e nuovo orario per le Linee Vesuviane</b></article>
+        <article class="card tile"><span class="lbl">11 settembre 2026</span><b class="h3" style="font-size:17px">Stazione di Pozzuoli restituita al territorio</b></article>
+      </div>
+    </section>
+  </div>
+</section>
+
+<!-- STATO -->
+<section data-view="stato" hidden>
+  <div class="grad band"><div class="wrap">
+    <nav class="crumb" aria-label="Percorso"><a href="#home">Home</a> / Viaggia / Stato delle linee</nav>
+    <h1>Stato delle linee</h1>
+    <p class="lead">Aggiornato alle [hh:mm] di lunedì 26 ottobre. Ogni stato è scritto in parole.</p>
+  </div></div>
+  <div class="wrap page side">
+    <div class="stack" style="gap:24px;min-width:0">
+      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+        <div class="seg" role="tablist" aria-label="Mezzo" data-tabs="mezzo"><button type="button" role="tab" aria-selected="true" data-tab="treni">Treni e metro</button><button type="button" role="tab" aria-selected="false" data-tab="bus">Autobus</button><button type="button" role="tab" aria-selected="false" data-tab="funivia">Funivia</button></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-left:auto"><span class="chip warn"><i></i>Modifiche</span><span class="chip stop"><i></i>Interrotta</span><span class="chip ok"><i></i>Regolare</span></div>
+      </div>
+      <div data-panel="mezzo:treni" class="stack" style="gap:24px">
+        <section class="stack" style="gap:12px">
+          <h2 class="h2" style="font-size:20px">Con avvisi attivi · 3</h2>
+          <div class="card" style="overflow:hidden">
+            <a href="#avviso" class="row"><span class="badge" style="background:#1B1B18">EAV</span><span class="grow"><b>Tutte le linee ferroviarie</b><br><span class="small muted">Sciopero venerdì 30/10, 24 ore. Corse garantite nelle fasce [dall'avviso]</span></span><span class="chip warn"><i></i>Sciopero</span></a>
+            <a href="#linea" class="row"><span class="badge" style="background:var(--l-sa)">L6</span><span class="grow"><b>Napoli – Ottaviano – Sarno</b><br><span class="small muted">Nuovo programma dal 26 ottobre, una corsa in più Poggiomarino – Sarno</span></span><span class="chip warn"><i></i>Variazione orario</span></a>
+            <a href="#accessibilita" class="row"><span class="badge" style="background:var(--l-cu)">CU</span><span class="grow"><b>Cumana · Circumflegrea</b><br><span class="small muted">Ascensori di Piave e Mostra fuori servizio il 29 ottobre</span></span><span class="chip warn"><i></i>Ascensori</span></a>
+          </div>
+        </section>
+        <section class="stack" style="gap:12px">
+          <h2 class="h2" style="font-size:20px">Servizio regolare · 9</h2>
+          <div class="card" style="overflow:hidden;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))">
+            <a href="#linea" class="row" style="border-top:1px solid var(--line)"><span class="badge" style="background:var(--l-so)">L1</span><span class="grow">Napoli – Sorrento</span><span class="chip ok"><i></i>Regolare</span></a>
+            <a href="#linea" class="row" style="border-top:1px solid var(--line)"><span class="badge" style="background:var(--l-so)">L1</span><span class="grow">Napoli – S. Giorgio – Torre</span><span class="chip ok"><i></i>Regolare</span></a>
+            <a href="#linea" class="row" style="border-top:1px solid var(--line)"><span class="badge" style="background:var(--l-sc)">L4</span><span class="grow">Napoli – Poggiomarino</span><span class="chip ok"><i></i>Regolare</span></a>
+            <a href="#linea" class="row" style="border-top:1px solid var(--line)"><span class="badge" style="background:var(--l-ba)">L8</span><span class="grow">Napoli – Nola – Baiano</span><span class="chip ok"><i></i>Regolare</span></a>
+            <a href="#linea" class="row" style="border-top:1px solid var(--line)"><span class="badge" style="background:var(--l-ba)">L8</span><span class="grow">Napoli – Pomigliano</span><span class="chip ok"><i></i>Regolare</span></a>
+            <a href="#linea" class="row" style="border-top:1px solid var(--line)"><span class="badge" style="background:var(--l-al)">L7</span><span class="grow">Soccavo – M. S. Angelo</span><span class="chip ok"><i></i>Regolare</span></a>
+            <a href="#linea" class="row" style="border-top:1px solid var(--line)"><span class="badge" style="background:var(--l-al)">BN</span><span class="grow">Napoli – Benevento</span><span class="chip ok"><i></i>Regolare</span></a>
+            <a href="#linea" class="row" style="border-top:1px solid var(--line)"><span class="badge" style="background:var(--l-al)">PM</span><span class="grow">Napoli – Piedimonte M.</span><span class="chip ok"><i></i>Regolare</span></a>
+            <a href="#linea" class="row" style="border-top:1px solid var(--line)"><span class="badge" style="background:var(--l-al)">M</span><span class="grow">Metro Piscinola – Aversa</span><span class="chip ok"><i></i>Regolare</span></a>
+          </div>
+          <p class="small muted">Lo sciopero riguarda tutte le linee: compare una volta sola, in cima.</p>
+        </section>
+      </div>
+      <div data-panel="mezzo:bus" hidden class="card" style="padding:24px"><b class="h3">Autobus</b><p class="muted" style="margin-top:6px">Corse soppresse oggi: [n]. Qui l'elenco per linea, con orari e capolinea, dai dati di esercizio EAV.</p></div>
+      <div data-panel="mezzo:funivia" hidden class="card" style="padding:24px;display:flex;gap:14px;align-items:center"><span class="chip plain">Stagionale</span><span class="grow"><b class="h3">Funivia del Faito</b><br><span class="muted">Stato e date di apertura: [dal calendario ufficiale].</span></span></div>
+    </div>
+    <aside class="stack">
+      <div class="card" style="padding:20px;display:grid;gap:8px"><span class="lbl">In programma</span><p><b>Venerdì 30 ottobre</b> · sciopero generale 24 ore</p><a href="#avviso" style="font-weight:600">In caso di sciopero: come funziona</a></div>
+      <div class="card" style="padding:20px;display:grid;gap:8px"><span class="lbl">Ricevi gli avvisi</span><p>Canale Telegram EAV e app GoEav, con la stessa fonte del sito.</p></div>
+    </aside>
+  </div>
+</section>
+
+<!-- AVVISO -->
+<section data-view="avviso" hidden>
+  <div class="grad band"><div class="wrap">
+    <nav class="crumb" aria-label="Percorso"><a href="#home">Home</a> / <a href="#stato">Stato delle linee</a> / Avviso</nav>
+    <h1>Sciopero generale di 24 ore venerdì 30 ottobre</h1>
+    <p class="lead">Treni e autobus EAV possono subire cancellazioni per tutta la giornata. Le corse nelle fasce di garanzia si effettuano.</p>
+  </div></div>
+  <div class="wrap page side">
+    <article class="stack" style="gap:24px;min-width:0">
+      <div class="alert" style="align-items:flex-start">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linejoin="round" aria-hidden="true" style="margin-top:3px"><path d="M12 3l10 18H2z"></path><path d="M12 10v5M12 18v.5"></path></svg>
+        <div><span class="lbl" style="color:var(--warn)">Corse garantite</span><p class="disp" style="font-size:clamp(20px,2.2vw,26px);font-weight:700;letter-spacing:-.02em;margin-top:2px">[fasce di garanzia dall'avviso ufficiale]</p></div>
+      </div>
+      <div class="card" style="padding:4px 24px">
+        <dl class="kv">
+          <dt>Stato</dt><dd><span class="chip warn"><i></i>In programma</span></dd>
+          <dt>Quando</dt><dd>Venerdì 30 ottobre 2026, dall'inizio alla fine del servizio</dd>
+          <dt>Linee coinvolte</dt><dd style="display:flex;flex-wrap:wrap;gap:8px"><a class="chip plain" href="#linea" style="text-decoration:none">Linee Vesuviane</a><a class="chip plain" href="#stato" style="text-decoration:none">Linee Flegree</a><a class="chip plain" href="#stato" style="text-decoration:none">Linee Suburbane</a><a class="chip plain" href="#stato" style="text-decoration:none">Metro Piscinola – Aversa</a><a class="chip plain" href="#stato" style="text-decoration:none">Autobus</a></dd>
+          <dt>Proclamato da</dt><dd>[sigla sindacale dall'avviso]</dd>
+        </dl>
+      </div>
+      <section class="stack" style="gap:10px;max-width:68ch">
+        <h2 class="h2" style="font-size:22px">Cosa puoi fare</h2>
+        <ul style="margin:0;padding-left:20px;display:grid;gap:8px;font-size:17px">
+          <li>Controlla l'orario della tua corsa: se è nelle fasce garantite, parte.</li>
+          <li>Fuori dalle fasce la corsa può essere cancellata anche senza preavviso.</li>
+          <li>Il giorno dello sciopero questa pagina mostra le linee in servizio.</li>
+          <li>Se hai un abbonamento o un biglietto non usato, <a href="#aiuto">scopri cosa ti spetta</a>.</li>
+        </ul>
+      </section>
+      <section class="stack" style="gap:10px">
+        <h2 class="h2" style="font-size:22px">Aggiornamenti</h2>
+        <div style="display:flex;gap:20px;border-top:1px solid var(--line);padding-top:12px"><span class="lbl" style="width:130px;padding-top:3px">24 ott · [hh:mm]</span><span>Pubblicato l'avviso</span></div>
+        <p class="small muted">Ogni modifica resta visibile con data e ora.</p>
+      </section>
+    </article>
+    <aside class="stack">
+      <div class="card" style="padding:22px;display:grid;gap:12px"><h2 class="h3">Il tuo treno è garantito?</h2><p class="muted">Cerca la corsa: ogni soluzione dice "Garantita" o "Non garantita".</p><a href="#percorso" class="bp">Cerca la corsa</a></div>
+      <div class="card" style="padding:22px;display:grid;gap:10px"><span class="lbl">Utile</span><a href="#avviso" style="font-weight:600">In caso di sciopero: regole generali</a><a href="#avviso" style="font-weight:600">Dati di adesione agli scioperi</a><a href="#avviso" style="font-weight:600">Testo ufficiale dell'avviso (PDF)</a></div>
+      <button type="button" class="bs" data-copy>Copia il link dell'avviso</button>
+    </aside>
+  </div>
+</section>
+
+<!-- LINEA -->
+<section data-view="linea" hidden>
+  <div class="band" style="background:var(--l-so);color:#fff"><div class="wrap">
+    <nav class="crumb" aria-label="Percorso"><a href="#home" style="color:#fff">Home</a> / Viaggia / Linee Vesuviane / L1</nav>
+    <div style="display:flex;align-items:center;gap:16px;margin-top:12px">
+      <span style="display:inline-grid;place-items:center;min-width:56px;height:56px;border-radius:14px;background:#fff;color:#B0451A;font:800 22px var(--f-disp)">L1</span>
+      <div><span class="lbl" style="color:rgba(255,255,255,.85)">Linee Vesuviane</span><h1 style="margin:2px 0 0">Napoli – Sorrento</h1></div>
+    </div>
+  </div></div>
+  <div class="wrap page stack" style="gap:24px">
+    <div class="grid2">
+      <div class="card" style="padding:16px 20px;display:flex;gap:14px;align-items:center"><span class="chip ok"><i></i>Regolare</span><span><b>Servizio regolare</b><br><span class="small muted">Aggiornato alle [hh:mm]</span></span></div>
+      <a href="#avviso" class="alert"><span class="chip warn" style="background:var(--surface)"><i></i>In programma</span><span style="flex:1"><b>Sciopero venerdì 30 ottobre</b><br><span class="small muted">Corse garantite nelle fasce [dall'avviso]</span></span><span aria-hidden="true">›</span></a>
+    </div>
+    <div class="seg" role="tablist" aria-label="Sezioni della linea" data-tabs="linea"><button type="button" role="tab" aria-selected="true" data-tab="orari">Orari</button><button type="button" role="tab" aria-selected="false" data-tab="fermate">Fermate e accessibilità</button><button type="button" role="tab" aria-selected="false" data-tab="bus">Bus sostitutivi</button></div>
+    <div class="side">
+      <section class="stack" data-panel="linea:orari" style="min-width:0">
+        <div style="display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))">
+          <div class="fld"><label for="l-from">Da</label><select id="l-from"><option>Napoli Porta Nolana</option><option>Napoli Piazza Garibaldi</option><option>Pompei Scavi</option></select></div>
+          <div class="fld"><label for="l-dir">Direzione</label><select id="l-dir"><option>Sorrento</option><option>Napoli</option></select></div>
+          <div class="fld"><label for="l-day">Giorno</label><select id="l-day"><option>Oggi, lun 26 ottobre</option><option>Domani</option><option>Festivo</option></select></div>
+        </div>
+        <p>Orario valido <b>dal 17 ottobre 2026</b> · <a href="#linea" style="font-weight:600">Scarica il PDF ufficiale</a></p>
+        <div class="card tbl">
+          <table>
+            <thead><tr><th>Partenza</th><th>Arrivo Sorrento</th><th>Tipo</th><th>Note</th></tr></thead>
+            <tbody>
+              <tr><td class="time">--:--</td><td>--:--</td><td><span class="chip plain">[categoria]</span></td><td class="muted">[fermate saltate]</td></tr>
+              <tr><td class="time">--:--</td><td>--:--</td><td><span class="chip plain">[categoria]</span></td><td></td></tr>
+              <tr><td class="time">--:--</td><td>--:--</td><td><span class="chip plain">[categoria]</span></td><td></td></tr>
+              <tr><td class="time">--:--</td><td>--:--</td><td><span class="chip plain">[categoria]</span></td><td class="muted">[fermate saltate]</td></tr>
+              <tr><td class="time">--:--</td><td>--:--</td><td><span class="chip plain">[categoria]</span></td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small muted">Orari dai dati ufficiali EAV. In questa versione sono segnaposto.</p>
+      </section>
+      <section class="card" data-panel="linea:bus" hidden style="padding:22px;min-width:0"><b class="h3">Bus sostitutivi su questa linea</b><p class="muted" style="margin-top:6px">Nessun servizio sostitutivo attivo. Quando c'è: tratte, orari e punti di fermata qui, non solo in PDF.</p></section>
+      <aside class="card" style="padding:22px;display:grid;gap:14px">
+        <h2 class="h3">Fermate · [n]</h2>
+        <ol class="stops" style="--lc:var(--l-so)">
+          <li><a href="#stazione"><b>Napoli Porta Nolana</b></a></li><li><a href="#stazione">Napoli Piazza Garibaldi</a></li><li>Via Gianturco</li><li>San Giovanni a Teduccio</li><li class="gap">…</li><li>Ercolano Scavi</li><li>Torre del Greco</li><li>Torre Annunziata – Oplonti</li><li><a href="#stazione"><b>Pompei Scavi – Villa dei Misteri</b></a></li><li class="gap">…</li><li>Castellammare di Stabia</li><li>Vico Equense</li><li class="gap">…</li><li><a href="#stazione"><b>Sorrento</b></a></li>
+        </ol>
+        <a href="#accessibilita" style="font-weight:600">Tutte le fermate con accessibilità</a>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- STAZIONE -->
+<section data-view="stazione" hidden>
+  <div class="grad band"><div class="wrap">
+    <nav class="crumb" aria-label="Percorso"><a href="#home">Home</a> / Viaggia / Stazioni / Pompei Scavi</nav>
+    <h1>Pompei Scavi – Villa dei Misteri</h1>
+    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:12px">
+      <a href="#linea" style="display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:999px;background:rgba(255,255,255,.16);text-decoration:none;font-weight:600"><span class="badge" style="background:var(--l-so)">L1</span>Napoli – Sorrento</a>
+      <span style="margin-left:auto;display:flex;gap:10px;flex-wrap:wrap"><a href="#percorso" class="bs" style="border:0">Parti da qui</a><a href="#percorso" class="bs bg">Arriva qui</a></span>
+    </div>
+  </div></div>
+  <div class="wrap page side">
+    <section class="stack" style="min-width:0">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <h2 class="h2">Partenze</h2><span class="chip ok"><i></i>Tempo reale · [hh:mm]</span>
+        <div class="seg" role="tablist" aria-label="Partenze o arrivi" data-tabs="pa" style="margin-left:auto"><button type="button" role="tab" aria-selected="true" data-tab="p">Partenze</button><button type="button" role="tab" aria-selected="false" data-tab="a">Arrivi</button></div>
+      </div>
+      <div class="card tbl" data-panel="pa:p">
+        <table>
+          <thead><tr><th>Ora</th><th>Linea</th><th>Destinazione</th><th>Binario</th><th>Stato</th></tr></thead>
+          <tbody>
+            <tr><td class="time">--:--</td><td><span class="badge" style="background:var(--l-so)">L1</span></td><td><b>Sorrento</b><br><span class="small muted">[fermate principali]</span></td><td>[–]</td><td><span class="chip ok"><i></i>In orario</span></td></tr>
+            <tr><td class="time">--:--</td><td><span class="badge" style="background:var(--l-so)">L1</span></td><td><b>Napoli Porta Nolana</b><br><span class="small muted">via Torre Annunziata</span></td><td>[–]</td><td><span class="chip warn"><i></i>Ritardo [n] min</span></td></tr>
+            <tr><td class="time">--:--</td><td><span class="badge" style="background:var(--l-so)">L1</span></td><td><b>Sorrento</b></td><td>[–]</td><td><span class="chip ok"><i></i>In orario</span></td></tr>
+            <tr><td class="time muted" style="text-decoration:line-through">--:--</td><td><span class="badge" style="background:var(--l-so)">L1</span></td><td><b>Napoli Porta Nolana</b></td><td>[–]</td><td><span class="chip stop"><i></i>Soppresso</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card" data-panel="pa:a" hidden style="padding:22px"><p class="muted">Arrivi a Pompei Scavi: stessa tabella, dai teleindicatori EAV.</p></div>
+      <a href="#avviso" class="alert"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"></path><path d="M12 10v5M12 18v.5"></path></svg><span style="flex:1"><span class="lbl" style="color:var(--warn)">Avvisi per questa stazione</span><br><b>Sciopero venerdì 30 ottobre · fasce garantite</b></span><span aria-hidden="true">›</span></a>
+    </section>
+    <aside class="stack">
+      <div class="card" style="padding:20px;display:grid;gap:10px">
+        <h2 class="h3">Accessibilità</h2>
+        <div style="display:flex;gap:12px;border-top:1px solid var(--line);padding-top:10px"><span class="chip plain">Ascensori</span><span>[funzionanti / fuori servizio]<br><span class="small muted">aggiornato alle [hh:mm]</span></span></div>
+        <div style="display:flex;gap:12px;border-top:1px solid var(--line);padding-top:10px"><span class="chip plain">Motoria</span><span>[sì / parziale / no]</span></div>
+        <div style="display:flex;gap:12px;border-top:1px solid var(--line);padding-top:10px"><span class="chip plain">Sensoriale</span><span>[sì / no]</span></div>
+        <a href="#accessibilita" class="bs">Prenota assistenza</a>
+      </div>
+      <div class="card" style="padding:20px;display:grid;gap:8px"><span class="lbl">Biglietti in stazione</span><p>Biglietteria: [orari di apertura]<br>Tornelli Tap&amp;Go: [sì / no]</p><a href="#biglietti" style="font-weight:600">Quanto costa da qui</a></div>
+      <div class="card" style="padding:20px;display:grid;gap:8px"><span class="lbl">Nei dintorni</span><p>Ingresso agli Scavi di Pompei: [distanza e indicazioni a piedi]</p></div>
+    </aside>
+  </div>
+</section>
+
+<!-- PERCORSO -->
+<section data-view="percorso" hidden>
+  <div class="grad band"><div class="wrap">
+    <nav class="crumb" aria-label="Percorso"><a href="#home">Home</a> / Viaggia / Da A a B</nav>
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px;padding:16px 20px;border-radius:16px;background:rgba(255,255,255,.14);margin-top:14px">
+      <div><span class="lbl" style="color:rgba(255,255,255,.8)">Da</span><br><b class="disp" style="font-size:22px;font-weight:700;letter-spacing:-.02em" data-out="from">Napoli Porta Nolana</b></div>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+      <div><span class="lbl" style="color:rgba(255,255,255,.8)">A</span><br><b class="disp" style="font-size:22px;font-weight:700;letter-spacing:-.02em" data-out="to">Pompei Scavi</b></div>
+      <div><span class="lbl" style="color:rgba(255,255,255,.8)">Quando</span><br><b>Oggi, partenza adesso</b></div>
+      <a href="#home" class="bs" style="margin-left:auto;border:0">Modifica ricerca</a>
+    </div>
+  </div></div>
+  <div class="wrap page side">
+    <section class="stack" style="gap:12px;min-width:0">
+      <div style="display:flex;align-items:baseline;gap:16px;flex-wrap:wrap"><h1 class="h2">3 soluzioni</h1><span class="small muted">Orari in tempo reale dove disponibili</span></div>
+      <div>
+        <button type="button" class="card trip sel" style="width:100%;border:0;text-align:left;color:var(--ink);font:inherit;border-radius:20px 20px 0 0;cursor:pointer" aria-expanded="true"><span class="time">--:-- → --:--</span><span class="muted">[n] min</span><span style="display:flex;gap:10px;align-items:center"><span class="badge" style="background:var(--l-so)">L1</span>Diretto per Sorrento · bin. [–]</span><span class="chip ok"><i></i>In orario</span></button>
+        <div class="tripdet">
+          <div class="stack small" style="gap:8px"><span class="lbl">Fermate</span><span><b>--:--</b> <span data-out="from">Napoli Porta Nolana</span></span><span class="muted">[n] fermate intermedie</span><span><b>--:--</b> <a href="#stazione" data-out="to">Pompei Scavi</a></span></div>
+          <div class="stack small" style="gap:8px"><span class="lbl">All'arrivo</span><span>Ascensori: [stato]</span><a href="#accessibilita">Prenota assistenza</a></div>
+        </div>
+      </div>
+      <div class="card trip"><span class="time">--:-- → --:--</span><span class="muted">[n] min</span><span style="display:flex;gap:10px;align-items:center"><span class="badge" style="background:var(--l-so)">L1</span>Diretto per Sorrento</span><span class="chip warn"><i></i>Ritardo [n] min</span></div>
+      <div class="card trip"><span class="time">--:-- → --:--</span><span class="muted">[n] min</span><span style="display:flex;gap:10px;align-items:center"><span class="badge" style="background:var(--l-so)">L1</span>Diretto per Sorrento</span><span class="chip ok"><i></i>In orario</span></div>
+      <button type="button" class="bs" style="align-self:flex-start">Soluzioni successive</button>
+      <a href="#avviso" class="alert"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"></path><path d="M12 10v5M12 18v.5"></path></svg><span style="flex:1">Se cerchi per <b>venerdì 30 ottobre</b>, ogni soluzione dice "Garantita" o "Non garantita".</span><span aria-hidden="true">›</span></a>
+    </section>
+    <aside class="stack">
+      <div class="card" style="padding:22px;display:grid;gap:12px">
+        <span class="lbl">Quanto costa</span>
+        <p class="disp" style="font-size:34px">[prezzo]</p>
+        <p class="small muted">[titolo di viaggio], corsa semplice. Dal tariffario ufficiale EAV/UnicoCampania.</p>
+        <a href="#biglietti" class="bp">Compra con l'app GoEav</a>
+        <span class="lbl" style="margin-top:4px">Altri modi</span>
+        <ul style="margin:0;padding-left:18px;display:grid;gap:6px" class="small"><li>Tap&amp;Go: carta contactless al tornello, all'ingresso e all'uscita</li><li><a href="#biglietti">Biglietterie e rivendite vicine</a></li></ul>
+      </div>
+      <div class="card" style="padding:20px;display:grid;gap:8px"><span class="lbl">Ritorno</span><a href="#linea" style="font-weight:600">Ultimo treno verso Napoli oggi</a></div>
+    </aside>
+  </div>
+</section>
+
+<!-- BIGLIETTI -->
+<section data-view="biglietti" hidden>
+  <div class="grad band" style="padding-bottom:110px"><div class="wrap">
+    <nav class="crumb" aria-label="Percorso"><a href="#home">Home</a> / Biglietti</nav>
+    <h1>Biglietti</h1>
+    <p class="lead">Quanto costa il tuo viaggio, dove comprare il biglietto e come convalidarlo.</p>
+  </div></div>
+  <div class="wrap stack" style="gap:40px;margin-top:-80px;padding-bottom:64px">
+    <form class="card" data-goto="percorso" style="padding:24px;display:grid;gap:16px">
+      <h2 class="h3">Quanto costa</h2>
+      <div style="display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));align-items:stretch">
+        <div class="fld"><label for="b-from">Da</label><input id="b-from" value="Napoli Porta Nolana"></div>
+        <div class="fld"><label for="b-to">A</label><input id="b-to" value="Pompei Scavi"></div>
+        <button type="submit" class="bp">Calcola il prezzo</button>
+      </div>
+      <p class="small muted">Il prezzo dipende dalla fascia della tratta. <a href="#biglietti" style="font-weight:600">Tariffario completo</a></p>
+    </form>
+    <section class="stack" style="gap:14px">
+      <h2 class="h2">Come comprare</h2>
+      <div class="grid3">
+        <a href="#biglietti" class="card tile"><span class="chip plain" style="align-self:flex-start">Più veloce</span><b class="h3">App GoEav</b><span class="muted">Compra e mostra il biglietto sul telefono, anche per gli abbonamenti.</span></a>
+        <a href="#biglietti" class="card tile"><span class="chip plain" style="align-self:flex-start">Senza biglietto</span><b class="h3">Tap&amp;Go</b><span class="muted">Avvicina la carta contactless al tornello all'ingresso e all'uscita. Paghi la tariffa della tratta.</span></a>
+        <a href="#biglietti" class="card tile"><span class="chip plain" style="align-self:flex-start">In stazione</span><b class="h3">Biglietterie e rivendite</b><span class="muted">Cerca la più vicina con orari di apertura: [elenco ufficiale].</span></a>
+      </div>
+    </section>
+    <section class="grid2">
+      <div class="card tile" style="gap:12px"><b class="h3">Abbonamenti</b><span class="muted">Settimanali, mensili e annuali, con le agevolazioni per studenti e over 65.</span><div style="display:flex;gap:8px;flex-wrap:wrap"><a href="#biglietti" class="bs">Abbonamenti EAV</a><a href="#biglietti" class="bs">UnicoCampania</a></div></div>
+      <div class="card tile" style="gap:12px"><b class="h3">Regole di viaggio</b><span class="muted">Convalida, bagagli, bici e animali a bordo, sanzioni se viaggi senza biglietto.</span><div style="display:flex;gap:8px;flex-wrap:wrap"><a href="#biglietti" class="bs">Condizioni di utilizzo</a><a href="#aiuto" class="bs">Sanzioni</a></div></div>
+    </section>
+    <section style="display:flex;flex-wrap:wrap;align-items:center;gap:16px 20px;padding:20px 24px;border-radius:20px;background:var(--surface-2)" lang="en">
+      <div style="flex:1;min-width:min(100%,280px)"><b class="h3">Visiting Pompeii, Herculaneum or Sorrento?</b><br><span class="muted">How to get there and which ticket to buy.</span></div>
+      <a href="#biglietti" class="bs">Tickets and fares</a>
+    </section>
+  </div>
+</section>
+
+<!-- AIUTO -->
+<section data-view="aiuto" hidden>
+  <div class="grad band"><div class="wrap">
+    <nav class="crumb" aria-label="Percorso"><a href="#home">Home</a> / Aiuto</nav>
+    <h1>Come possiamo aiutarti?</h1>
+    <form role="search" data-search style="display:flex;align-items:center;gap:12px;height:56px;padding:0 20px;border-radius:14px;background:var(--surface);max-width:720px;margin-top:16px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="color:var(--ink-2);flex:none"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+      <label for="hq" class="sr">Cerca nell'aiuto</label>
+      <input id="hq" placeholder="Es. rimborso, oggetto perso, multa" style="border:0;background:transparent;color:var(--ink);font:17px var(--f-body);width:100%;outline:none">
+    </form>
+  </div></div>
+  <div class="wrap page side">
+    <div class="stack" style="gap:28px;min-width:0">
+      <section class="stack" style="gap:14px">
+        <h2 class="h2">Cosa ti è successo?</h2>
+        <div class="grid2">
+          <a href="#aiuto" class="card tile"><b class="h3">Treno soppresso o in ritardo</b><span class="muted">Cosa ti spetta e come chiedere il rimborso del biglietto o dell'abbonamento.</span></a>
+          <a href="#aiuto" class="card tile"><b class="h3">Fai un reclamo</b><span class="muted">Modulo online, risposta entro [n] giorni. Ricevi un numero di pratica.</span></a>
+          <a href="#aiuto" class="card tile"><b class="h3">Oggetti smarriti</b><span class="muted">Dove e come cercarli, con gli orari dell'ufficio.</span></a>
+          <a href="#aiuto" class="card tile"><b class="h3">Hai ricevuto una sanzione</b><span class="muted">Come pagarla o contestarla, e in quanti giorni.</span></a>
+          <a href="#aiuto" class="card tile"><b class="h3">Fatture e ricevute</b><span class="muted">Richiedi la fattura per biglietti e abbonamenti.</span></a>
+          <a href="#accessibilita" class="card tile"><b class="h3">Assistenza a mobilità ridotta</b><span class="muted">Prenota l'accompagnamento in stazione.</span></a>
+        </div>
+      </section>
+      <section class="stack" style="gap:12px">
+        <h2 class="h2" style="font-size:20px">Domande frequenti</h2>
+        <div class="card" style="overflow:hidden">
+          <details class="row" style="display:block"><summary style="cursor:pointer;font-weight:600;min-height:28px">Posso usare lo stesso biglietto su treno e autobus?</summary><p class="muted" style="margin-top:8px">[Risposta dalle condizioni di utilizzo e dal tariffario UnicoCampania.]</p></details>
+          <details class="row" style="display:block"><summary style="cursor:pointer;font-weight:600;min-height:28px">Cosa succede se dimentico di convalidare?</summary><p class="muted" style="margin-top:8px">[Risposta dalle condizioni di utilizzo.]</p></details>
+          <details class="row" style="display:block"><summary style="cursor:pointer;font-weight:600;min-height:28px">Posso portare la bici in treno?</summary><p class="muted" style="margin-top:8px">[Risposta dalle regole di viaggio.]</p></details>
+        </div>
+      </section>
+    </div>
+    <aside class="stack">
+      <div class="card" style="padding:22px;display:grid;gap:14px">
+        <h2 class="h3">Contattaci</h2>
+        <div><span class="lbl">Informazioni</span><p class="disp" style="font-size:24px">800 211 388</p><span class="small muted">[giorni e orari del numero verde]</span></div>
+        <div style="border-top:1px solid var(--line);padding-top:14px"><span class="lbl">Emergenze e soccorso</span><p class="disp" style="font-size:24px">800 181 313</p></div>
+        <a href="#aiuto" class="bp">Scrivici online</a>
+      </div>
+      <a href="#stato" class="card row" style="padding:20px"><span class="grow"><span class="lbl">Prima di chiamare</span><br><b>Controlla lo stato delle linee</b></span><span aria-hidden="true">›</span></a>
+    </aside>
+  </div>
+</section>
+
+<!-- ACCESSIBILITA -->
+<section data-view="accessibilita" hidden>
+  <div class="grad band"><div class="wrap">
+    <nav class="crumb" aria-label="Percorso"><a href="#home">Home</a> / Accessibilità</nav>
+    <h1>Viaggiare accessibile</h1>
+    <p class="lead">Stazioni accessibili, stato di ascensori e scale mobili, assistenza su prenotazione.</p>
+  </div></div>
+  <div class="wrap page side">
+    <div class="stack" style="gap:28px;min-width:0">
+      <section class="stack" style="gap:12px">
+        <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap"><h2 class="h2">Impianti fuori servizio</h2><span class="small muted">aggiornato alle [hh:mm]</span></div>
+        <div class="card" style="overflow:hidden">
+          <div class="row"><span class="badge" style="background:var(--l-cu)">CU</span><span class="grow"><b>Piave</b> · ascensore<br><span class="small muted">Fuori servizio il 29 ottobre. Alternativa: [stazione vicina]</span></span><span class="chip warn"><i></i>Programmato</span></div>
+          <div class="row"><span class="badge" style="background:var(--l-cu)">CU</span><span class="grow"><b>Mostra</b> · ascensore<br><span class="small muted">Fuori servizio il 29 ottobre. Alternativa: [stazione vicina]</span></span><span class="chip warn"><i></i>Programmato</span></div>
+          <div class="row"><span class="badge" style="background:var(--l-al)">[–]</span><span class="grow"><b>[stazione]</b> · [impianto]</span><span class="chip stop"><i></i>Fuori servizio</span></div>
+        </div>
+      </section>
+      <section class="stack" style="gap:12px">
+        <h2 class="h2">Trova una stazione accessibile</h2>
+        <form class="card" data-goto="stazione" style="padding:20px;display:grid;gap:14px">
+          <div style="display:grid;gap:12px;grid-template-columns:minmax(0,1fr) auto">
+            <div class="fld"><label for="a-st">Stazione</label><input id="a-st" placeholder="Es. Pompei Scavi"></div>
+            <button type="submit" class="bs">Cerca</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip plain">Accessibilità motoria</span><span class="chip plain">Accessibilità sensoriale</span><span class="chip plain">Ascensore</span><span class="chip plain">Rampa</span></div>
+        </form>
+      </section>
+    </div>
+    <aside class="stack">
+      <div class="card" style="padding:22px;display:grid;gap:12px">
+        <h2 class="h3">Prenota l'assistenza</h2>
+        <p class="muted">Il personale ti accompagna dalla stazione di partenza al treno e all'arrivo. Prenota almeno [n] ore prima.</p>
+        <a href="#accessibilita" class="bp">Prenota assistenza</a>
+        <div style="border-top:1px solid var(--line);padding-top:12px"><span class="lbl">Oppure chiama</span><p class="disp" style="font-size:22px">[numero dedicato]</p></div>
+      </div>
+      <div class="card" style="padding:20px;display:grid;gap:8px"><span class="lbl">Utile</span><a href="#accessibilita" style="font-weight:600">Istruzioni per l'accesso in carrozzina</a><a href="#accessibilita" style="font-weight:600">Carta dei servizi e diritti dei passeggeri</a><a href="#accessibilita" style="font-weight:600">Dichiarazione di accessibilità del sito</a></div>
+    </aside>
+  </div>
+</section>
+
+<!-- AZIENDA (segnaposto) -->
+<section data-view="azienda-info" hidden>
+  <div class="grad band"><div class="wrap"><nav class="crumb" aria-label="Percorso"><a href="#home">Home</a> / Azienda</nav><h1>Azienda</h1><p class="lead">Chi siamo, lavora con noi, gare e fornitori, società trasparente.</p></div></div>
+  <div class="wrap page"><div class="card" style="padding:24px;max-width:720px"><p>In questa versione l'area Azienda resta nella barra in alto e nel piè di pagina, separata da quello che serve a chi viaggia. I contenuti arrivano dal sito attuale.</p><p style="margin-top:12px"><a href="#home" style="font-weight:600">Torna alla home</a></p></div></div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><img src="logo-eav-bianco.svg" alt="EAV" style="height:36px;width:auto"><p class="small" style="color:var(--foot-ink-2);margin-top:10px">Ente Autonomo Volturno</p></div>
+    <div><span class="lbl">Informazioni</span><p class="disp" style="font-size:22px;margin-top:4px">800 211 388</p><span class="lbl" style="display:block;margin-top:14px">Emergenze e soccorso</span><p class="disp" style="font-size:22px;margin-top:4px">800 181 313</p></div>
+    <div><span class="lbl">Viaggia</span><ul><li><a href="#stato">Stato delle linee</a></li><li><a href="#percorso">Da A a B</a></li><li><a href="#biglietti">Biglietti</a></li><li><a href="#accessibilita">Accessibilità</a></li></ul></div>
+    <div><span class="lbl">Azienda e sito</span><ul><li><a href="#azienda-info">Chi siamo</a></li><li><a href="#azienda-info">Lavora con noi</a></li><li><a href="#azienda-info">Società trasparente</a></li><li><a href="#accessibilita">Accessibilità del sito</a></li></ul></div>
+  </div>
+  <div class="wrap" style="display:block;margin-top:28px;padding-top:20px;border-top:1px solid rgba(255,255,255,.12)"><p class="small" style="color:var(--foot-ink-2)">Proposta di restyling. Orari, prezzi e dati tra parentesi quadre sono segnaposto.</p></div>
+</footer>
+
+<script>
+(function(){
+  var views=[].slice.call(document.querySelectorAll('[data-view]'));
+  var names=views.map(function(v){return v.getAttribute('data-view')});
+  var mega=document.getElementById('mega'),megaBtn=document.getElementById('megaBtn');
+  var drawer=document.getElementById('drawer'),drawerBtn=document.getElementById('drawerBtn');
+  var viaggia=['stato','avviso','linea','stazione','percorso'];
+  function closeMenus(){mega.hidden=true;megaBtn.setAttribute('aria-expanded','false');drawer.hidden=true;drawerBtn.setAttribute('aria-expanded','false');document.documentElement.style.overflow=''}
+  function show(){
+    var h=(location.hash||'').replace('#','');
+    var target=null;
+    if(h&&names.indexOf(h)<0){target=document.getElementById(h);h='home'}
+    if(!h)h='home';
+    views.forEach(function(v){v.hidden=v.getAttribute('data-view')!==h});
+    document.querySelectorAll('[data-nav]').forEach(function(a){if(a.getAttribute('data-nav')===h)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+    megaBtn.classList.toggle('on',viaggia.indexOf(h)>=0);
+    closeMenus();
+    if(target){target.scrollIntoView({block:'center'})}else{window.scrollTo(0,0)}
+  }
+  window.addEventListener('hashchange',show);show();
+
+  megaBtn.addEventListener('click',function(){var o=mega.hidden;mega.hidden=!o;megaBtn.setAttribute('aria-expanded',String(o))});
+  document.addEventListener('click',function(e){if(!mega.hidden&&!mega.contains(e.target)&&e.target!==megaBtn&&!megaBtn.contains(e.target)){mega.hidden=true;megaBtn.setAttribute('aria-expanded','false')}});
+  drawerBtn.addEventListener('click',function(){drawer.hidden=false;drawerBtn.setAttribute('aria-expanded','true');document.documentElement.style.overflow='hidden';document.getElementById('drawerClose').focus()});
+  document.getElementById('drawerClose').addEventListener('click',function(){closeMenus();drawerBtn.focus()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&(!mega.hidden||!drawer.hidden)){closeMenus()}});
+  document.querySelectorAll('[data-to]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();location.hash=a.getAttribute('data-to')})});
+
+  // tabs
+  document.querySelectorAll('[data-tabs]').forEach(function(g){
+    var key=g.getAttribute('data-tabs');
+    g.querySelectorAll('[data-tab]').forEach(function(b){b.addEventListener('click',function(){
+      g.querySelectorAll('[data-tab]').forEach(function(x){x.setAttribute('aria-selected',String(x===b))});
+      document.querySelectorAll('[data-panel^="'+key+':"]').forEach(function(p){p.hidden=p.getAttribute('data-panel')!==key+':'+b.getAttribute('data-tab')});
+    })});
+  });
+  document.querySelectorAll('.seg:not([data-tabs])').forEach(function(g){g.querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){g.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-selected',String(x===b))})})})});
+  document.querySelectorAll('.days').forEach(function(g){g.querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){g.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))})})})});
+
+  // planner
+  var from=document.getElementById('from'),to=document.getElementById('to');
+  document.getElementById('swap').addEventListener('click',function(){var t=from.value;from.value=to.value;to.value=t});
+  function setOut(f,t){document.querySelectorAll('[data-out="from"]').forEach(function(n){n.textContent=f||'Partenza'});document.querySelectorAll('[data-out="to"]').forEach(function(n){n.textContent=t||'Arrivo'})}
+  document.getElementById('planner').addEventListener('submit',function(e){e.preventDefault();setOut(from.value.trim(),to.value.trim());location.hash='percorso'});
+  document.querySelectorAll('form[data-goto]').forEach(function(f){f.addEventListener('submit',function(e){e.preventDefault();if(f.querySelector('#b-from'))setOut(document.getElementById('b-from').value.trim(),document.getElementById('b-to').value.trim());location.hash=f.getAttribute('data-goto')})});
+  document.querySelectorAll('form[data-search]').forEach(function(f){f.addEventListener('submit',function(e){e.preventDefault();var v=(f.querySelector('input').value||'').toLowerCase();
+    location.hash=/bigliett|prezz|abbonam|tap/.test(v)?'biglietti':/sciop|avvis/.test(v)?'avviso':/ascens|access|carrozz/.test(v)?'accessibilita':/rimbors|reclam|smarr|multa|sanzion/.test(v)?'aiuto':/sorrento|linea|orari/.test(v)?'linea':/stato|ritard/.test(v)?'stato':'stazione'})});
+
+  // copy
+  document.querySelectorAll('[data-copy]').forEach(function(b){b.addEventListener('click',function(){
+    var url=location.href.split('#')[0]+'#avviso';var old=b.textContent;
+    function done(t){b.textContent=t;setTimeout(function(){b.textContent=old},2200)}
+    try{navigator.clipboard.writeText(url).then(function(){done('Link copiato')},function(){done('Copia non riuscita: usa la barra degli indirizzi')})}catch(e){done('Copia non riuscita: usa la barra degli indirizzi')}
+  })});
+
+  // reduced motion: ferma i treni sulla mappa
+  try{if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){document.querySelectorAll('svg').forEach(function(s){s.pauseAnimations&&s.pauseAnimations()})}}catch(e){}
+})();
+</script>
+
+</body></html>
